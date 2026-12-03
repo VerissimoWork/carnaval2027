@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
   <!-- ===================================================================== -->
-  <!-- GOOGLE ANALYTICS 4 (GA4) — SUBSTITUA G-SEU_ID_AQUI PELO SEU ID REAL   -->
+  <!-- GOOGLE ANALYTICS / GTM                                                -->
   <!-- ===================================================================== -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=GTM-TSM4CBXJ"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'id=GTM-TSM4CBXJ');
+    gtag('config', 'GTM-TSM4CBXJ');
 
     // Helper seguro para disparar eventos sem quebrar o site caso haja AdBlock
     function trackEvent(eventName, params = {}) {
@@ -381,7 +381,7 @@
 
   <script>
     // =========================================================================
-    // MANTENHA AQUI O SEU ARRAY const BLOCOS_DATA = [ ... 780 itens ... ];
+    // DADOS DOS BLOCOS CARNAVAL 2027
     // =========================================================================
     const BLOCOS_DATA = [
       { no: 1, subprefeitura: "Butantã", id2027: "64", bloco: "Te Pego no Cantinho", dataRaw: "14/02/2027 Pós Carnaval", periodo: "Pós Carnaval", trajeto: "R. Boturoca, R. Iquiririm, R. Castor da Silva, R. Nobre Vieira, Pça. Rotary Club do Butantã", concentracao: "13:00", inicio: "14:00", termino: "18:00" },
@@ -1073,7 +1073,7 @@
       { no: 687, subprefeitura: "Sé", id2027: "717", bloco: "Coreto", dataRaw: "07/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "R. Augusta, 1300 x R. Matias Aires até R. Martins Fontes, 205 x R. Álvaro de Carvalho", concentracao: "11:00", inicio: "12:00", termino: "16:00" },
       { no: 688, subprefeitura: "Sé", id2027: "718", bloco: "Bloco Todo Carnaval Tem Seu Fim", dataRaw: "09/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "R. Rui Barbosa, R. João Passalaqua, R. Santo Antonio, R. 13 de Maio, R. Rui Barbosa", concentracao: "11:00", inicio: "12:00", termino: "16:00" },
       { no: 689, subprefeitura: "Sé", id2027: "722", bloco: "Liquidificador", dataRaw: "08/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "Pça da República, Av. São Luís, R. da Consolação, R. Cel. Xavier de Toledo, Pça Ramos de Azevedo", concentracao: "12:00", inicio: "13:00", termino: "17:00" },
-      { no: 690, subprefeitura: "Sé", id2027: "735", bloco: "PERON É FESTA", dataRaw: "06/02/2027 Período carnaval", periodo: "Período Carnaval", trajeto: "Av. Vieira de Carvalho, Pça da República, R. Marquês de Itu, R. Bento Freitas, Av. Álvaro Vieira de Carvalho, Largo do Arouche", concentracao: "12:00", inicio: "13:00", termino: "17:00" },
+      { no: 690, subprefeitura: "Sé", id2027: "735", bloco: "PERON É FESTA", dataRaw: "06/02/2027 Período carnaval", periodo: "Período Carnaval", trajeto: "Av. Vieira de Carvalho, Pça. da República, R. Marquês de Itu, R. Bento Freitas, Av. Álvaro Vieira de Carvalho, Largo do Arouche", concentracao: "12:00", inicio: "13:00", termino: "17:00" },
       { no: 691, subprefeitura: "Sé", id2027: "737", bloco: "Bloco Lupulolelé", dataRaw: "07/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "R. Barra Funda, R. conselheiro Brotero, R. Sérgio Meira, R. Lopes Chaves, R. Barra Dunda", concentracao: "14:00", inicio: "15:00", termino: "18:00" },
       { no: 692, subprefeitura: "Sé", id2027: "739", bloco: "Samba Rock e Serpentina", dataRaw: "07/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "R.Camarajibe, R. João de Barros, R. Brigadeiro Galvão, R. Conselheiro Brotero", concentracao: "11:00", inicio: "12:00", termino: "15:00" },
       { no: 693, subprefeitura: "Sé", id2027: "745", bloco: "Bloco Bollywood", dataRaw: "06/02/2027 Período carnaval", periodo: "Período Carnaval", trajeto: "R. Augusta, 1300 x R. Matias Aires até R. Martins Fontes, 205 x R. Álvaro de Carvalho", concentracao: "12:00", inicio: "13:00", termino: "17:00" },
@@ -1215,6 +1215,100 @@
       return `${item.no}-${item.id2027}`;
     }
 
+    // =========================================================================
+    // INTEGRAÇÃO COM GOOGLE AGENDA, ARQUIVO .ICS E WHATSAPP
+    // =========================================================================
+    function formatarDataHoraICS(dateStr, horaStr, adicionarUmDia = false) {
+      const [dd, mm, yyyy] = dateStr.split("/").map(Number);
+      const [hh, min] = (horaStr && horaStr !== "00:00" ? horaStr : "12:00").split(":").map(Number);
+      const dt = new Date(yyyy, mm - 1, dd + (adicionarUmDia ? 1 : 0), hh, min, 0);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+    }
+
+    function getEventoAgendaDados(item) {
+      const horaInicio = (item.concentracao && item.concentracao !== "00:00")
+        ? item.concentracao
+        : (item.inicio || "12:00");
+      const horaFim = item.termino || item.inicio || "18:00";
+      const viraDia = horaFim === "00:00" || horaParaMinutos(horaFim) <= horaParaMinutos(horaInicio);
+
+      const startStr = formatarDataHoraICS(item.dateStr, horaInicio, false);
+      const endStr = formatarDataHoraICS(item.dateStr, horaFim, viraDia);
+
+      const titulo = `🎉 Bloco: ${item.bloco}`;
+      const local = `${item.trajeto} (${item.subprefeitura}, São Paulo - SP)`;
+      const descricao = [
+        `Carnaval de Rua SP 2027 • ${item.periodo}`,
+        `Subprefeitura: ${item.subprefeitura}`,
+        `Concentração: ${item.concentracao || "—"} | Desfile: ${item.inicio || "—"} | Término: ${item.termino || "—"}`,
+        `Trajeto: ${item.trajeto}`,
+        `ID 2027: ${item.id2027}`
+      ].join("\n");
+
+      return { titulo, local, descricao, startStr, endStr };
+    }
+
+    function getGoogleCalendarUrl(item) {
+      const ev = getEventoAgendaDados(item);
+      const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: ev.titulo,
+        dates: `${ev.startStr}/${ev.endStr}`,
+        details: ev.descricao,
+        location: ev.local,
+        ctz: "America/Sao_Paulo"
+      });
+      return `https://calendar.google.com/calendar/render?${params.toString()}`;
+    }
+
+    function baixarArquivoICS(item) {
+      const ev = getEventoAgendaDados(item);
+      const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Blocos SP 2027//Carnaval de Rua//PT-BR",
+        "CALSCALE:GREGORIAN",
+        "BEGIN:VEVENT",
+        `UID:bloco-${item.no}-${item.id2027}@carnaval2027.sp`,
+        `DTSTAMP:${ev.startStr}`,
+        `DTSTART:${ev.startStr}`,
+        `DTEND:${ev.endStr}`,
+        `SUMMARY:${esc(ev.titulo)}`,
+        `LOCATION:${esc(ev.local)}`,
+        `DESCRIPTION:${esc(ev.descricao)}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${item.bloco.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-2027.ics`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function getWhatsAppShareUrl(item) {
+      const siteUrl = "https://verissimowork.github.io/carnaval2027/";
+      const texto = [
+        `🎉 *${item.bloco}* — Carnaval SP 2027`,
+        `📅 *Data:* ${item.dataCompletaFormatada} (${item.periodo})`,
+        `⏰ *Horários:* Conc. ${item.concentracao || "—"} | Desfile ${item.inicio || "—"} | Fim ${item.termino || "—"}`,
+        `📍 *Subprefeitura:* ${item.subprefeitura}`,
+        `🗺️ *Trajeto:* ${item.trajeto}`,
+        ``,
+        `Veja mais blocos em: ${siteUrl}`
+      ].join("\n");
+
+      return `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
+    }
+
     const ENRICHED_BLOCOS = BLOCOS_DATA.map((item) => {
       const d = parseDataBR(item.dataRaw);
       const turno = classificarTurno(item);
@@ -1235,7 +1329,6 @@
       };
     });
 
-    // Mapa rápido para localizar detalhes do bloco ao disparar eventos no GA4
     const BLOCOS_BY_KEY = new Map(ENRICHED_BLOCOS.map((b) => [b.key, b]));
 
     // =========================================================================
@@ -1280,6 +1373,8 @@
       clockAll: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
       sparkles: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
       calendar: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      calendarPlus: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>`,
+      whatsapp: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>`,
       mapPin: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
       route: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>`,
       heartFilled: `<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
@@ -1519,7 +1614,7 @@
     }
 
     // =========================================================================
-    // RENDERIZAÇÃO (CARDS E LISTA)
+    // RENDERIZAÇÃO (CARDS, LISTA E AÇÕES DE AGENDA / WHATSAPP)
     // =========================================================================
     function renderFavButton(item) {
       const isFav = state.favorites.has(item.key);
@@ -1537,6 +1632,48 @@
         >
           ${isFav ? ICONS.heartFilled : ICONS.heartOutline}
         </button>
+      `;
+    }
+
+    function renderActionButtons(item) {
+      const gcalUrl = getGoogleCalendarUrl(item);
+      const waUrl = getWhatsAppShareUrl(item);
+      return `
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <a
+            href="${gcalUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-action-type="google"
+            data-action-key="${item.key}"
+            title="Adicionar ao Google Agenda"
+            class="action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200/80 hover:bg-purple-100 transition"
+          >
+            ${ICONS.calendarPlus}
+            <span>Google Agenda</span>
+          </a>
+          <button
+            type="button"
+            data-action-type="ics"
+            data-action-key="${item.key}"
+            title="Baixar arquivo .ics para Apple Calendário ou Outlook"
+            class="action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 transition cursor-pointer"
+          >
+            <span>Apple / Outlook (.ics)</span>
+          </button>
+          <a
+            href="${waUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-action-type="whatsapp"
+            data-action-key="${item.key}"
+            title="Compartilhar bloco no WhatsApp"
+            class="action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/80 hover:bg-emerald-100 transition"
+          >
+            ${ICONS.whatsapp}
+            <span>WhatsApp</span>
+          </a>
+        </div>
       `;
     }
 
@@ -1599,11 +1736,17 @@
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
-                  <span class="text-pink-600 mt-0.5 shrink-0">${ICONS.route}</span>
-                  <p class="leading-relaxed">
-                    <span class="font-bold text-slate-800">Trajeto:</span> ${escapeHTML(item.trajeto)}
-                  </p>
+                <div class="space-y-3">
+                  <div class="pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
+                    <span class="text-pink-600 mt-0.5 shrink-0">${ICONS.route}</span>
+                    <p class="leading-relaxed">
+                      <span class="font-bold text-slate-800">Trajeto:</span> ${escapeHTML(item.trajeto)}
+                    </p>
+                  </div>
+
+                  <div class="pt-2.5 border-t border-slate-100">
+                    ${renderActionButtons(item)}
+                  </div>
                 </div>
               </article>
             `;
@@ -1620,7 +1763,7 @@
             const periodoMeta = getPeriodoBadgeMeta(item.periodo);
             return `
               <div class="p-4 sm:px-5 hover:bg-purple-50/30 transition flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-                <div class="space-y-1.5 min-w-0 flex-1">
+                <div class="space-y-2 min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${turnoMeta.classes}">
                       ${turnoMeta.icon}
@@ -1650,6 +1793,10 @@
                       <span class="text-pink-600 mt-0.5 shrink-0">${ICONS.route}</span>
                       <span>${escapeHTML(item.trajeto)}</span>
                     </span>
+                  </div>
+
+                  <div class="pt-1">
+                    ${renderActionButtons(item)}
                   </div>
                 </div>
 
@@ -1815,6 +1962,36 @@
           updateView();
         });
       });
+
+      // Liga eventos dos botões de Agenda (.ics e Google Calendar) e WhatsApp + GA4
+      container.querySelectorAll(".action-btn").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = el.dataset.actionKey;
+          const tipo = el.dataset.actionType;
+          const blocoInfo = BLOCOS_BY_KEY.get(key);
+          if (!blocoInfo) return;
+
+          if (tipo === "whatsapp") {
+            trackEvent("compartilhar_whatsapp", {
+              nome_bloco: blocoInfo.bloco,
+              subprefeitura: blocoInfo.subprefeitura,
+              periodo: blocoInfo.periodo
+            });
+            return;
+          }
+
+          if (tipo === "ics") {
+            baixarArquivoICS(blocoInfo);
+          }
+
+          trackEvent("adicionar_agenda", {
+            nome_bloco: blocoInfo.bloco,
+            subprefeitura: blocoInfo.subprefeitura,
+            tipo_calendario: tipo
+          });
+        });
+      });
     }
 
     function resetAllFilters() {
@@ -1862,7 +2039,6 @@
         }
         updateView();
 
-        // Dispara evento de busca após 1s sem digitar para evitar disparos a cada letra
         clearTimeout(searchTrackTimer);
         const term = state.search.trim();
         if (term.length >= 2) {

@@ -1,1 +1,1145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <!-- ===================================================================== -->
+  <!-- GOOGLE ANALYTICS 4 (GA4) — SUBSTITUA G-SEU_ID_AQUI PELO SEU ID REAL   -->
+  <!-- ===================================================================== -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-SEU_ID_AQUI"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-SEU_ID_AQUI');
+
+    // Helper seguro para disparar eventos sem quebrar o site caso haja AdBlock
+    function trackEvent(eventName, params = {}) {
+      if (typeof gtag === 'function') {
+        gtag('event', eventName, params);
+      }
+    }
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blocos SP 2027 — Carnaval de Rua</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-surface: #faf8ff;
+      --bg-card: #ffffff;
+      --ink-primary: #171226;
+      --ink-secondary: #534b6b;
+      --accent-purple: #6d28d9;
+      --accent-magenta: #db2777;
+      --accent-amber: #d97706;
+      --accent-teal: #0d9488;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .carnival-hero {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(219, 39, 119, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(13, 148, 136, 0.14), transparent 40%),
+        radial-gradient(circle at 55% 95%, rgba(217, 119, 6, 0.12), transparent 45%),
+        linear-gradient(135deg, #2e1065 0%, #4c1d95 48%, #831843 100%);
+    }
+
+    .glass-pill {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .bloco-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .bloco-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -12px rgba(76, 29, 149, 0.16);
+      border-color: rgba(109, 40, 217, 0.35);
+    }
+
+    .fav-btn svg {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fav-btn:active svg {
+      transform: scale(0.78);
+    }
+
+    .fav-btn.is-fav svg {
+      transform: scale(1.08);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- CABEÇALHO ICONOGRÁFICO DO CARNAVAL SP 2027 -->
+  <header class="carnival-hero text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 glass-pill text-xs font-semibold tracking-wide text-amber-200 border border-white/20">
+            <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5.8 11.3 2 22l10.7-3.79" />
+              <path d="M4 3h.01" /><path d="M22 8h.01" /><path d="M15 2h.01" /><path d="M22 20h.01" />
+              <path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10" />
+              <path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17" />
+              <path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7" />
+            </svg>
+            <span>SÃO PAULO • CARNAVAL DE RUA 2027</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-amber-400 text-white shadow-md shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </span>
+            <span>Blocos SP 2027</span>
+          </h1>
+          <p class="text-sm sm:text-base text-purple-100/90 max-w-2xl">
+            Explore os <strong id="total-blocos-header" class="text-white">780</strong> desfiles cadastrados, filtre por turno, data, período e subprefeitura, e salve seus blocos favoritos.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0">
+          <div class="rounded-2xl bg-white/10 glass-pill border border-white/15 px-3.5 py-2.5 text-center">
+            <div class="flex items-center justify-center gap-1 text-pink-300 text-xs font-semibold">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+              </svg>
+              <span>Favoritos</span>
+            </div>
+            <div id="stat-favoritos" class="text-xl sm:text-2xl font-extrabold mt-0.5">0</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 glass-pill border border-white/15 px-3.5 py-2.5 text-center">
+            <div class="flex items-center justify-center gap-1 text-amber-300 text-xs font-semibold">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span>Exibidos</span>
+            </div>
+            <div id="stat-exibidos" class="text-xl sm:text-2xl font-extrabold mt-0.5">780</div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 glass-pill border border-white/15 px-3.5 py-2.5 text-center">
+            <div class="flex items-center justify-center gap-1 text-teal-300 text-xs font-semibold">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>Regiões</span>
+            </div>
+            <div id="stat-regioes" class="text-xl sm:text-2xl font-extrabold mt-0.5">20</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ÁREA PRINCIPAL DE FILTROS VISUAIS E RESULTADOS -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-4 pb-16 space-y-6">
+
+    <!-- PAINEL DE FILTROS SUPER ICONOGRÁFICO -->
+    <section aria-label="Filtros de blocos" class="bg-white rounded-3xl shadow-md border border-purple-100/90 p-4 sm:p-6 space-y-5">
+
+      <!-- Linha 1: Busca + Atalho Favoritos + Limpar Filtros -->
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+        <div class="relative flex-1">
+          <span class="absolute inset-y-0 left-3.5 flex items-center text-purple-500 pointer-events-none">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </span>
+          <input
+            id="search-input"
+            type="text"
+            placeholder="Buscar por bloco, rua, avenida, praça ou ID..."
+            class="w-full pl-11 pr-10 py-3 rounded-2xl bg-purple-50/60 border border-purple-200/80 text-sm sm:text-base text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white transition"
+          />
+          <button
+            id="clear-search-btn"
+            type="button"
+            title="Limpar busca"
+            class="hidden absolute inset-y-0 right-3 flex items-center text-slate-400 hover:text-slate-700"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
+          <button
+            id="only-favs-toggle"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-semibold text-sm border transition cursor-pointer select-none bg-pink-50/70 text-pink-700 border-pink-200 hover:bg-pink-100/80"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            <span>Meus Favoritos</span>
+            <span id="fav-pill-count" class="px-2 py-0.5 rounded-full text-xs font-bold bg-pink-600 text-white">0</span>
+          </button>
+
+          <button
+            id="reset-filters-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl font-semibold text-sm border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span>Limpar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Linha 2: Filtro Visual por Turno -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-purple-900">
+            <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+            </svg>
+            Turno do Desfile
+          </span>
+          <span class="text-[11px] text-slate-500">Manhã (&lt;12h) • Tarde (12h–17h59) • Noite (18h+)</span>
+        </div>
+
+        <div id="turno-filters" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Linha 3: Filtro Visual por Período do Carnaval -->
+      <div class="space-y-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-purple-900">
+          <svg class="w-4 h-4 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+          </svg>
+          Período da Folia
+        </span>
+        <div id="periodo-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <!-- Linha 4: Datas Específicas + Subprefeitura -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-1 border-t border-slate-100">
+        <div class="lg:col-span-8 space-y-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-purple-900">
+            <svg class="w-4 h-4 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2v4" /><path d="M16 2v4" /><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M3 10h18" /><path d="M8 14h.01" /><path d="M12 14h.01" /><path d="M16 14h.01" /><path d="M8 18h.01" /><path d="M12 18h.01" />
+            </svg>
+            Data &amp; Dia da Semana
+          </span>
+          <div id="date-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-2">
+          <label for="subprefeitura-select" class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-purple-900">
+            <svg class="w-4 h-4 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" />
+            </svg>
+            Subprefeitura
+          </label>
+          <div class="relative">
+            <select
+              id="subprefeitura-select"
+              class="w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:bg-white cursor-pointer"
+            >
+              <option value="TODAS">Todas as Subprefeituras</option>
+            </select>
+            <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-slate-500">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA DE CONTROLE DE VISUALIZAÇÃO -->
+    <section aria-label="Modo de visualização e ordenação" class="bg-white rounded-2xl shadow-sm border border-purple-100 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="results-counter" class="text-sm font-bold text-purple-950">
+          Carregando blocos...
+        </span>
+        <span id="active-filter-summary" class="text-xs font-medium px-2.5 py-1 rounded-full bg-purple-50 text-purple-700 border border-purple-200/70 hidden"></span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap justify-between sm:justify-end">
+        <div class="inline-flex items-center rounded-xl bg-slate-100 p-1 border border-slate-200/80" role="group" aria-label="Ordenar blocos">
+          <button
+            id="sort-date-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-purple-900 shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5 text-purple-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span>Por Data</span>
+          </button>
+
+          <button
+            id="sort-name-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900"
+          >
+            <svg class="w-3.5 h-3.5 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m3 16 4 4 4-4" /><path d="M7 20V4" /><path d="M11 4h10" /><path d="M11 8h7" /><path d="M11 12h4" />
+            </svg>
+            <span>Por Nome</span>
+          </button>
+        </div>
+
+        <div class="inline-flex items-center rounded-xl bg-purple-50 p-1 border border-purple-200/80" role="group" aria-label="Modo de visualização">
+          <button
+            id="view-cards-btn"
+            type="button"
+            aria-pressed="true"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-purple-700 text-white shadow-sm"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Cards</span>
+          </button>
+
+          <button
+            id="view-list-btn"
+            type="button"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-purple-800 hover:bg-purple-100/70"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            <span>Lista</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTAINER DE BLOCOS -->
+    <section id="blocos-container" aria-live="polite"></section>
+
+    <!-- ESTADO VAZIO -->
+    <div id="empty-state" class="hidden bg-white rounded-3xl border border-dashed border-purple-200 p-10 text-center space-y-3">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" /><path d="M8 15h8" /><path d="M9 9h.01" /><path d="M15 9h.01" />
+        </svg>
+      </div>
+      <h2 id="empty-title" class="text-lg font-bold text-slate-900">Nenhum bloco encontrado</h2>
+      <p id="empty-desc" class="text-sm text-slate-500 max-w-md mx-auto">
+        Tente ajustar os filtros de turno, data, subprefeitura ou termo de busca para encontrar outros blocos.
+      </p>
+      <button
+        id="empty-reset-btn"
+        type="button"
+        class="mt-2 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-700 text-white text-sm font-semibold hover:bg-purple-800 transition cursor-pointer"
+      >
+        Mostrar todos os blocos
+      </button>
+    </div>
+
+  </main>
+
+  <footer class="border-t border-purple-100 bg-white py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>Carnaval de Rua de São Paulo 2027 • Guia completo com 780 blocos</span>
+      <span>Horários e trajetos conforme programação oficial do PDF</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // MANTENHA AQUI O SEU ARRAY const BLOCOS_DATA = [ ... 780 itens ... ];
+    // =========================================================================
+    const BLOCOS_DATA = [
+      // ... cole seus 780 objetos aqui sem alterações ...
+    ];
+
+    // =========================================================================
+    // UTILITÁRIOS DE DATA (2027), DIA DA SEMANA, TURNOS E FAVORITOS
+    // =========================================================================
+    const STORAGE_KEY = "blocos_sp_2027_favoritos_v1";
+
+    const DIAS_SEMANA_LONGO = [
+      "Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"
+    ];
+
+    const DIAS_SEMANA_CURTO = [
+      "Dom.", "Seg.", "Ter.", "Qua.", "Qui.", "Sex.", "Sáb."
+    ];
+
+    function parseDataBR(dataRaw) {
+      const match = String(dataRaw || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (!match) return { dateStr: "", dateObj: null, sortKey: "99999999", diaSemana: "", diaCurto: "" };
+      const [, dd, mm, yyyy] = match;
+      const dateObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd), 12, 0, 0);
+      const dayIdx = dateObj.getDay();
+      return {
+        dateStr: `${dd}/${mm}/${yyyy}`,
+        shortDate: `${dd}/${mm}`,
+        dateObj,
+        sortKey: `${yyyy}${mm}${dd}`,
+        diaSemana: DIAS_SEMANA_LONGO[dayIdx],
+        diaCurto: DIAS_SEMANA_CURTO[dayIdx]
+      };
+    }
+
+    function horaParaMinutos(horaStr) {
+      const match = String(horaStr || "").match(/(\d{1,2}):(\d{2})/);
+      if (!match) return 720;
+      return Number(match[1]) * 60 + Number(match[2]);
+    }
+
+    function classificarTurno(item) {
+      let mins = horaParaMinutos(item.inicio);
+      if (item.inicio === "00:00" && item.concentracao && item.concentracao !== "00:00") {
+        mins = horaParaMinutos(item.concentracao);
+      }
+      if (mins < 12 * 60) return "manha";
+      if (mins < 18 * 60) return "tarde";
+      return "noite";
+    }
+
+    function getBlocoKey(item) {
+      return `${item.no}-${item.id2027}`;
+    }
+
+    const ENRICHED_BLOCOS = BLOCOS_DATA.map((item) => {
+      const d = parseDataBR(item.dataRaw);
+      const turno = classificarTurno(item);
+      const periodoNorm = (item.periodo || "").trim();
+      return {
+        ...item,
+        key: getBlocoKey(item),
+        periodo: periodoNorm,
+        dateStr: d.dateStr,
+        shortDate: d.shortDate,
+        sortKey: d.sortKey,
+        diaSemana: d.diaSemana,
+        diaCurto: d.diaCurto,
+        dataCompletaFormatada: d.dateStr ? `${d.diaSemana}, ${d.dateStr}` : item.dataRaw,
+        dataCurtaFormatada: d.shortDate ? `${d.diaCurto} ${d.shortDate}` : item.dataRaw,
+        inicioMin: horaParaMinutos(item.inicio),
+        turno
+      };
+    });
+
+    // Mapa rápido para localizar detalhes do bloco ao disparar eventos no GA4
+    const BLOCOS_BY_KEY = new Map(ENRICHED_BLOCOS.map((b) => [b.key, b]));
+
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO
+    // =========================================================================
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (err) {
+        return new Set();
+      }
+    }
+
+    function saveFavorites(favSet) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(favSet)));
+      } catch (err) {}
+    }
+
+    const state = {
+      search: "",
+      turno: "todos",
+      periodo: "TODOS",
+      data: "TODAS",
+      subprefeitura: "TODAS",
+      onlyFavorites: false,
+      viewMode: "cards",
+      sortBy: "date",
+      favorites: loadFavorites()
+    };
+
+    // =========================================================================
+    // ÍCONES SVG INLINE REUTILIZÁVEIS
+    // =========================================================================
+    const ICONS = {
+      sun: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+      sunset: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10V2"/><path d="m4.93 10.93 1.41 1.41"/><path d="M2 18h2"/><path d="M20 18h2"/><path d="m19.07 10.93-1.41 1.41"/><path d="M22 22H2"/><path d="m16 6-4 4-4-4"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>`,
+      moon: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+      clockAll: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      sparkles: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`,
+      calendar: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      mapPin: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      route: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>`,
+      heartFilled: `<svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+      heartOutline: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+    };
+
+    function getTurnoBadgeMeta(turno) {
+      if (turno === "manha") return { label: "Manhã", icon: ICONS.sun, classes: "bg-amber-50 text-amber-800 border-amber-200" };
+      if (turno === "noite") return { label: "Noite", icon: ICONS.moon, classes: "bg-indigo-50 text-indigo-800 border-indigo-200" };
+      return { label: "Tarde", icon: ICONS.sunset, classes: "bg-orange-50 text-orange-800 border-orange-200" };
+    }
+
+    function getPeriodoBadgeMeta(periodo) {
+      if (periodo === "Pré Carnaval") return { icon: ICONS.sparkles, classes: "bg-teal-50 text-teal-800 border-teal-200" };
+      if (periodo === "Pós Carnaval") return { icon: ICONS.sparkles, classes: "bg-pink-50 text-pink-800 border-pink-200" };
+      return { icon: ICONS.sparkles, classes: "bg-purple-50 text-purple-800 border-purple-200" };
+    }
+
+    // =========================================================================
+    // CONSTRUÇÃO DE FILTROS VISUAIS (COM EVENTOS GA4 INTEGRADOS)
+    // =========================================================================
+    function renderTurnoFilters() {
+      const container = document.getElementById("turno-filters");
+      const options = [
+        { id: "todos", label: "Todos os Turnos", sub: "Qualquer horário", icon: ICONS.clockAll, activeClass: "bg-purple-700 text-white border-purple-700 shadow-sm", idleClass: "bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50/60" },
+        { id: "manha", label: "Manhã", sub: "Antes das 12h", icon: ICONS.sun, activeClass: "bg-amber-500 text-white border-amber-500 shadow-sm", idleClass: "bg-amber-50/50 text-amber-900 border-amber-200/80 hover:bg-amber-100/70" },
+        { id: "tarde", label: "Tarde", sub: "12h às 17h59", icon: ICONS.sunset, activeClass: "bg-orange-600 text-white border-orange-600 shadow-sm", idleClass: "bg-orange-50/50 text-orange-900 border-orange-200/80 hover:bg-orange-100/70" },
+        { id: "noite", label: "Noite", sub: "A partir das 18h", icon: ICONS.moon, activeClass: "bg-indigo-700 text-white border-indigo-700 shadow-sm", idleClass: "bg-indigo-50/50 text-indigo-900 border-indigo-200/80 hover:bg-indigo-100/70" }
+      ];
+
+      container.innerHTML = options.map((opt) => {
+        const isActive = state.turno === opt.id;
+        return `
+          <button
+            type="button"
+            data-turno="${opt.id}"
+            aria-pressed="${isActive}"
+            class="turno-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition cursor-pointer ${isActive ? opt.activeClass : opt.idleClass}"
+          >
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-white text-current shadow-2xs"}">
+              ${opt.icon}
+            </span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-sm font-bold leading-tight truncate">${opt.label}</span>
+              <span class="block text-[11px] leading-tight opacity-85 truncate">${opt.sub}</span>
+            </span>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".turno-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.turno = btn.dataset.turno;
+          trackEvent("filtrar_blocos", {
+            tipo_filtro: "turno",
+            valor_selecionado: state.turno
+          });
+          renderTurnoFilters();
+          updateView();
+        });
+      });
+    }
+
+    function renderPeriodoFilters() {
+      const container = document.getElementById("periodo-filters");
+      const periodos = ["TODOS", "Pré Carnaval", "Período Carnaval", "Pós Carnaval"];
+
+      container.innerHTML = periodos.map((p) => {
+        const isActive = state.periodo === p;
+        const label = p === "TODOS" ? "Todos os Períodos" : p;
+        return `
+          <button
+            type="button"
+            data-periodo="${p}"
+            aria-pressed="${isActive}"
+            class="periodo-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+              isActive
+                ? "bg-pink-600 text-white border-pink-600 shadow-sm"
+                : "bg-purple-50/60 text-purple-900 border-purple-200/80 hover:bg-purple-100/80"
+            }"
+          >
+            ${ICONS.sparkles}
+            <span>${label}</span>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll(".periodo-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.periodo = btn.dataset.periodo;
+          trackEvent("filtrar_blocos", {
+            tipo_filtro: "periodo",
+            valor_selecionado: state.periodo
+          });
+          renderPeriodoFilters();
+          updateView();
+        });
+      });
+    }
+
+    function renderDateFilters() {
+      const container = document.getElementById("date-filters");
+      const dateMap = new Map();
+      ENRICHED_BLOCOS.forEach((b) => {
+        if (b.dateStr && !dateMap.has(b.dateStr)) {
+          dateMap.set(b.dateStr, {
+            dateStr: b.dateStr,
+            sortKey: b.sortKey,
+            diaCurto: b.diaCurto,
+            diaSemana: b.diaSemana,
+            shortDate: b.shortDate
+          });
+        }
+      });
+
+      const dates = Array.from(dateMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+
+      const allBtnActive = state.data === "TODAS";
+      let html = `
+        <button
+          type="button"
+          data-date="TODAS"
+          aria-pressed="${allBtnActive}"
+          class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            allBtnActive
+              ? "bg-teal-700 text-white border-teal-700 shadow-sm"
+              : "bg-teal-50/60 text-teal-900 border-teal-200/80 hover:bg-teal-100/80"
+          }"
+        >
+          ${ICONS.calendar}
+          <span>Todas as Datas</span>
+        </button>
+      `;
+
+      html += dates.map((d) => {
+        const isActive = state.data === d.dateStr;
+        return `
+          <button
+            type="button"
+            data-date="${d.dateStr}"
+            title="${d.diaSemana}, ${d.dateStr}"
+            aria-pressed="${isActive}"
+            class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              isActive
+                ? "bg-teal-700 text-white border-teal-700 shadow-sm"
+                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-teal-50/70 hover:border-teal-200"
+            }"
+          >
+            <span class="font-extrabold ${isActive ? "text-teal-100" : "text-teal-700"}">${d.diaCurto}</span>
+            <span>${d.shortDate}</span>
+          </button>
+        `;
+      }).join("");
+
+      container.innerHTML = html;
+
+      container.querySelectorAll(".date-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.data = btn.dataset.date;
+          trackEvent("filtrar_blocos", {
+            tipo_filtro: "data",
+            valor_selecionado: state.data
+          });
+          renderDateFilters();
+          updateView();
+        });
+      });
+    }
+
+    function populateSubprefeituras() {
+      const select = document.getElementById("subprefeitura-select");
+      const uniqueSubs = Array.from(new Set(ENRICHED_BLOCOS.map((b) => b.subprefeitura).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+      document.getElementById("stat-regioes").textContent = String(uniqueSubs.length);
+
+      uniqueSubs.forEach((sub) => {
+        const opt = document.createElement("option");
+        opt.value = sub;
+        opt.textContent = sub;
+        select.appendChild(opt);
+      });
+
+      select.addEventListener("change", () => {
+        state.subprefeitura = select.value;
+        trackEvent("filtrar_blocos", {
+          tipo_filtro: "subprefeitura",
+          valor_selecionado: state.subprefeitura
+        });
+        updateView();
+      });
+    }
+
+    // =========================================================================
+    // FILTRAGEM E ORDENAÇÃO
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function getFilteredAndSortedBlocos() {
+      const queryNorm = normalizeText(state.search);
+
+      const filtered = ENRICHED_BLOCOS.filter((item) => {
+        if (state.onlyFavorites && !state.favorites.has(item.key)) return false;
+        if (state.turno !== "todos" && item.turno !== state.turno) return false;
+        if (state.periodo !== "TODOS" && item.periodo !== state.periodo) return false;
+        if (state.data !== "TODAS" && item.dateStr !== state.data) return false;
+        if (state.subprefeitura !== "TODAS" && item.subprefeitura !== state.subprefeitura) return false;
+        if (queryNorm) {
+          const haystack = normalizeText(
+            `${item.bloco} ${item.trajeto} ${item.subprefeitura} ${item.id2027} ${item.dataCompletaFormatada}`
+          );
+          if (!haystack.includes(queryNorm)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (state.sortBy === "name") {
+          const cmpName = a.bloco.localeCompare(b.bloco, "pt-BR", { sensitivity: "base" });
+          if (cmpName !== 0) return cmpName;
+          return a.sortKey.localeCompare(b.sortKey) || a.inicioMin - b.inicioMin;
+        }
+        const cmpDate = a.sortKey.localeCompare(b.sortKey);
+        if (cmpDate !== 0) return cmpDate;
+        const cmpTime = a.inicioMin - b.inicioMin;
+        if (cmpTime !== 0) return cmpTime;
+        return a.bloco.localeCompare(b.bloco, "pt-BR", { sensitivity: "base" });
+      });
+
+      return filtered;
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO (CARDS E LISTA)
+    // =========================================================================
+    function renderFavButton(item) {
+      const isFav = state.favorites.has(item.key);
+      return `
+        <button
+          type="button"
+          data-fav-key="${item.key}"
+          aria-pressed="${isFav}"
+          title="${isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}"
+          class="fav-btn inline-flex items-center justify-center w-10 h-10 rounded-xl border transition cursor-pointer shrink-0 ${
+            isFav
+              ? "is-fav bg-pink-600 text-white border-pink-600 shadow-sm"
+              : "bg-pink-50/60 text-pink-600 border-pink-200 hover:bg-pink-100"
+          }"
+        >
+          ${isFav ? ICONS.heartFilled : ICONS.heartOutline}
+        </button>
+      `;
+    }
+
+    function renderCardsView(items) {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${items.map((item) => {
+            const turnoMeta = getTurnoBadgeMeta(item.turno);
+            const periodoMeta = getPeriodoBadgeMeta(item.periodo);
+            return `
+              <article class="bloco-card bg-white rounded-3xl border border-purple-100/90 p-5 flex flex-col justify-between gap-4 shadow-2xs">
+                <div class="space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${turnoMeta.classes}">
+                        ${turnoMeta.icon}
+                        <span>${turnoMeta.label}</span>
+                      </span>
+                      <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${periodoMeta.classes}">
+                        ${periodoMeta.icon}
+                        <span>${item.periodo}</span>
+                      </span>
+                    </div>
+                    ${renderFavButton(item)}
+                  </div>
+
+                  <div>
+                    <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                      ID ${item.id2027} • #${item.no}
+                    </div>
+                    <h2 class="text-lg font-extrabold text-slate-900 leading-snug mt-0.5">
+                      ${escapeHTML(item.bloco)}
+                    </h2>
+                  </div>
+
+                  <div class="flex flex-col gap-1.5 text-xs font-semibold text-slate-700 bg-purple-50/50 rounded-2xl p-3 border border-purple-100/70">
+                    <div class="flex items-center gap-2 text-purple-950">
+                      <span class="text-purple-600 shrink-0">${ICONS.calendar}</span>
+                      <span>${escapeHTML(item.dataCompletaFormatada)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-slate-700">
+                      <span class="text-teal-600 shrink-0">${ICONS.mapPin}</span>
+                      <span>Subprefeitura: <strong>${escapeHTML(item.subprefeitura)}</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="rounded-xl bg-slate-50 border border-slate-100 px-2 py-1.5">
+                      <div class="text-[10px] font-bold uppercase text-slate-400">Concentra</div>
+                      <div class="text-xs font-extrabold text-slate-800">${escapeHTML(item.concentracao || "—")}</div>
+                    </div>
+                    <div class="rounded-xl bg-purple-50/70 border border-purple-100 px-2 py-1.5">
+                      <div class="text-[10px] font-bold uppercase text-purple-600">Desfile</div>
+                      <div class="text-xs font-extrabold text-purple-950">${escapeHTML(item.inicio || "—")}</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-50 border border-slate-100 px-2 py-1.5">
+                      <div class="text-[10px] font-bold uppercase text-slate-400">Término</div>
+                      <div class="text-xs font-extrabold text-slate-800">${escapeHTML(item.termino || "—")}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-600">
+                  <span class="text-pink-600 mt-0.5 shrink-0">${ICONS.route}</span>
+                  <p class="leading-relaxed">
+                    <span class="font-bold text-slate-800">Trajeto:</span> ${escapeHTML(item.trajeto)}
+                  </p>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderListView(items) {
+      return `
+        <div class="bg-white rounded-3xl border border-purple-100/90 shadow-2xs divide-y divide-slate-100 overflow-hidden">
+          ${items.map((item) => {
+            const turnoMeta = getTurnoBadgeMeta(item.turno);
+            const periodoMeta = getPeriodoBadgeMeta(item.periodo);
+            return `
+              <div class="p-4 sm:px-5 hover:bg-purple-50/30 transition flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                <div class="space-y-1.5 min-w-0 flex-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${turnoMeta.classes}">
+                      ${turnoMeta.icon}
+                      <span>${turnoMeta.label}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${periodoMeta.classes}">
+                      ${periodoMeta.icon}
+                      <span>${item.periodo}</span>
+                    </span>
+                    <span class="inline-flex items-center gap-1 text-xs font-bold text-purple-900">
+                      ${ICONS.calendar}
+                      <span>${escapeHTML(item.dataCompletaFormatada)}</span>
+                    </span>
+                    <span class="text-xs text-slate-400 font-medium">• ID ${item.id2027}</span>
+                  </div>
+
+                  <h2 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+                    ${escapeHTML(item.bloco)}
+                  </h2>
+
+                  <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-4 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-teal-800 shrink-0">
+                      ${ICONS.mapPin}
+                      <span>${escapeHTML(item.subprefeitura)}</span>
+                    </span>
+                    <span class="inline-flex items-start gap-1.5 text-slate-600">
+                      <span class="text-pink-600 mt-0.5 shrink-0">${ICONS.route}</span>
+                      <span>${escapeHTML(item.trajeto)}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100 shrink-0">
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-700 font-semibold" title="Início da concentração">
+                      Conc. <strong>${escapeHTML(item.concentracao || "—")}</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl bg-purple-50 border border-purple-200/70 text-purple-950 font-bold" title="Início do desfile">
+                      Início <strong>${escapeHTML(item.inicio || "—")}</strong>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-slate-700 font-semibold" title="Término previsto">
+                      Fim <strong>${escapeHTML(item.termino || "—")}</strong>
+                    </span>
+                  </div>
+                  ${renderFavButton(item)}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function updateStatsAndBadges(filteredCount) {
+      const favCount = state.favorites.size;
+      document.getElementById("stat-favoritos").textContent = String(favCount);
+      document.getElementById("stat-exibidos").textContent = String(filteredCount);
+      document.getElementById("fav-pill-count").textContent = String(favCount);
+
+      const favToggleBtn = document.getElementById("only-favs-toggle");
+      if (state.onlyFavorites) {
+        favToggleBtn.setAttribute("aria-pressed", "true");
+        favToggleBtn.className = "inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-semibold text-sm border transition cursor-pointer select-none bg-pink-600 text-white border-pink-600 shadow-sm";
+      } else {
+        favToggleBtn.setAttribute("aria-pressed", "false");
+        favToggleBtn.className = "inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl font-semibold text-sm border transition cursor-pointer select-none bg-pink-50/70 text-pink-700 border-pink-200 hover:bg-pink-100/80";
+      }
+
+      const cardsBtn = document.getElementById("view-cards-btn");
+      const listBtn = document.getElementById("view-list-btn");
+      if (state.viewMode === "cards") {
+        cardsBtn.setAttribute("aria-pressed", "true");
+        cardsBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-purple-700 text-white shadow-sm";
+        listBtn.setAttribute("aria-pressed", "false");
+        listBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-purple-800 hover:bg-purple-100/70";
+      } else {
+        listBtn.setAttribute("aria-pressed", "true");
+        listBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-purple-700 text-white shadow-sm";
+        cardsBtn.setAttribute("aria-pressed", "false");
+        cardsBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-purple-800 hover:bg-purple-100/70";
+      }
+
+      const sortDateBtn = document.getElementById("sort-date-btn");
+      const sortNameBtn = document.getElementById("sort-name-btn");
+      if (state.sortBy === "date") {
+        sortDateBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-purple-900 shadow-sm";
+        sortNameBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900";
+      } else {
+        sortNameBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-purple-900 shadow-sm";
+        sortDateBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600 hover:text-slate-900";
+      }
+
+      const counterEl = document.getElementById("results-counter");
+      if (state.onlyFavorites) {
+        counterEl.textContent = filteredCount === 1
+          ? "1 bloco favorito encontrado"
+          : `${filteredCount} blocos favoritos encontrados`;
+      } else {
+        counterEl.textContent = filteredCount === 1
+          ? "1 bloco encontrado"
+          : `${filteredCount} blocos encontrados`;
+      }
+
+      const tags = [];
+      if (state.onlyFavorites) tags.push("Apenas favoritos");
+      if (state.turno !== "todos") {
+        const labels = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+        tags.push(`Turno: ${labels[state.turno]}`);
+      }
+      if (state.periodo !== "TODOS") tags.push(state.periodo);
+      if (state.data !== "TODAS") {
+        const parsed = parseDataBR(state.data);
+        tags.push(`${parsed.diaSemana}, ${state.data}`);
+      }
+      if (state.subprefeitura !== "TODAS") tags.push(state.subprefeitura);
+      if (state.search.trim()) tags.push(`Busca: "${state.search.trim()}"`);
+
+      const summaryEl = document.getElementById("active-filter-summary");
+      if (tags.length > 0) {
+        summaryEl.textContent = tags.join(" • ");
+        summaryEl.classList.remove("hidden");
+      } else {
+        summaryEl.classList.add("hidden");
+      }
+    }
+
+    function updateView() {
+      const filtered = getFilteredAndSortedBlocos();
+      updateStatsAndBadges(filtered.length);
+
+      const container = document.getElementById("blocos-container");
+      const emptyEl = document.getElementById("empty-state");
+      const emptyTitle = document.getElementById("empty-title");
+      const emptyDesc = document.getElementById("empty-desc");
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        if (state.onlyFavorites && state.favorites.size === 0) {
+          emptyTitle.textContent = "Você ainda não favoritou nenhum bloco";
+          emptyDesc.textContent = "Clique no coração em qualquer bloco na visualização em Cards ou Lista para montar seu roteiro pessoal do Carnaval 2027.";
+        } else {
+          emptyTitle.textContent = "Nenhum bloco encontrado com esses filtros";
+          emptyDesc.textContent = "Experimente limpar um dos filtros de turno, data, período ou subprefeitura.";
+        }
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      container.innerHTML = state.viewMode === "list"
+        ? renderListView(filtered)
+        : renderCardsView(filtered);
+
+      // Liga eventos de favoritar + rastreamento GA4
+      container.querySelectorAll(".fav-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const key = btn.dataset.favKey;
+          if (!key) return;
+
+          const blocoInfo = BLOCOS_BY_KEY.get(key);
+          let acao = "adicionar";
+
+          if (state.favorites.has(key)) {
+            state.favorites.delete(key);
+            acao = "remover";
+          } else {
+            state.favorites.add(key);
+            acao = "adicionar";
+          }
+
+          if (blocoInfo) {
+            trackEvent("favoritar_bloco", {
+              nome_bloco: blocoInfo.bloco,
+              subprefeitura: blocoInfo.subprefeitura,
+              periodo: blocoInfo.periodo,
+              id_bloco: blocoInfo.id2027,
+              acao: acao
+            });
+          }
+
+          saveFavorites(state.favorites);
+          updateView();
+        });
+      });
+    }
+
+    function resetAllFilters() {
+      state.search = "";
+      state.turno = "todos";
+      state.periodo = "TODOS";
+      state.data = "TODAS";
+      state.subprefeitura = "TODAS";
+      state.onlyFavorites = false;
+
+      trackEvent("limpar_filtros");
+
+      const searchInput = document.getElementById("search-input");
+      searchInput.value = "";
+      document.getElementById("clear-search-btn").classList.add("hidden");
+      document.getElementById("subprefeitura-select").value = "TODAS";
+
+      renderTurnoFilters();
+      renderPeriodoFilters();
+      renderDateFilters();
+      updateView();
+    }
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("total-blocos-header").textContent = String(ENRICHED_BLOCOS.length);
+
+      renderTurnoFilters();
+      renderPeriodoFilters();
+      renderDateFilters();
+      populateSubprefeituras();
+
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("clear-search-btn");
+      let searchTrackTimer = null;
+
+      searchInput.addEventListener("input", () => {
+        state.search = searchInput.value;
+        if (state.search.trim()) {
+          clearSearchBtn.classList.remove("hidden");
+        } else {
+          clearSearchBtn.classList.add("hidden");
+        }
+        updateView();
+
+        // Dispara evento de busca após 1s sem digitar para evitar disparos a cada letra
+        clearTimeout(searchTrackTimer);
+        const term = state.search.trim();
+        if (term.length >= 2) {
+          searchTrackTimer = setTimeout(() => {
+            trackEvent("buscar_bloco", { search_term: term });
+          }, 1000);
+        }
+      });
+
+      clearSearchBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        state.search = "";
+        clearSearchBtn.classList.add("hidden");
+        searchInput.focus();
+        updateView();
+      });
+
+      document.getElementById("only-favs-toggle").addEventListener("click", () => {
+        state.onlyFavorites = !state.onlyFavorites;
+        trackEvent("alternar_favoritos_filtro", {
+          ativo: state.onlyFavorites ? "sim" : "nao",
+          total_favoritos: state.favorites.size
+        });
+        updateView();
+      });
+
+      document.getElementById("reset-filters-btn").addEventListener("click", resetAllFilters);
+      document.getElementById("empty-reset-btn").addEventListener("click", resetAllFilters);
+
+      document.getElementById("view-cards-btn").addEventListener("click", () => {
+        state.viewMode = "cards";
+        trackEvent("alterar_visualizacao", { modo: "cards" });
+        updateView();
+      });
+
+      document.getElementById("view-list-btn").addEventListener("click", () => {
+        state.viewMode = "list";
+        trackEvent("alterar_visualizacao", { modo: "lista" });
+        updateView();
+      });
+
+      document.getElementById("sort-date-btn").addEventListener("click", () => {
+        state.sortBy = "date";
+        trackEvent("alterar_visualizacao", { ordenacao: "data" });
+        updateView();
+      });
+
+      document.getElementById("sort-name-btn").addEventListener("click", () => {
+        state.sortBy = "name";
+        trackEvent("alterar_visualizacao", { ordenacao: "nome" });
+        updateView();
+      });
+
+      updateView();
+    });
+  </script>
+</body>
+</html>
 

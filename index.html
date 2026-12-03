@@ -1166,7 +1166,7 @@
       { no: 780, subprefeitura: "Vila Prudente", id2027: "751", bloco: "AME OU ODEIE", dataRaw: "07/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "Av. Ver. Abel Ferreira, 1250 ao 1718", concentracao: "12:30", inicio: "14:30", termino: "17:30" }
     ];
 
-        // =========================================================================
+    // =========================================================================
     // UTILITÁRIOS DE DATA (2027), DIA DA SEMANA, TURNOS E FAVORITOS
     // =========================================================================
     const STORAGE_KEY = "blocos_sp_2027_favoritos_v1";
@@ -1530,7 +1530,7 @@
     const BLOCOS_BY_KEY = new Map(ENRICHED_BLOCOS.map((b) => [b.key, b]));
 
     // =========================================================================
-    // ESTADO DA APLICAÇÃO (MULTI-SELEÇÃO EM TURNOS, PERÍODOS E DATAS)
+    // ESTADO DA APLICAÇÃO (SELEÇÃO MÚLTIPLA EM TODOS OS 4 FILTROS)
     // =========================================================================
     function loadFavorites() {
       try {
@@ -1551,10 +1551,10 @@
 
     const state = {
       search: "",
-      turnos: new Set(),    // Vazio = Todos os Turnos
-      periodos: new Set(),  // Vazio = Todos os Períodos
-      datas: new Set(),     // Vazio = Todas as Datas
-      subprefeitura: "TODAS",
+      turnos: new Set(),         // Vazio = Todos os Turnos
+      periodos: new Set(),       // Vazio = Todos os Períodos
+      datas: new Set(),          // Vazio = Todas as Datas (múltipla escolha de dias)
+      subprefeituras: new Set(), // Vazio = Todas as Regiões (múltipla escolha de subprefeituras)
       onlyFavorites: false,
       viewMode: "cards",
       sortBy: "date",
@@ -1623,7 +1623,6 @@
       return { icon: ICONS.sparkles, classes: "bg-purple-50 text-purple-800 border-purple-200" };
     }
 
-    // Mapa auxiliar de datas únicas ordenadas para reutilização rápida
     const ALL_UNIQUE_DATES = (() => {
       const dateMap = new Map();
       ENRICHED_BLOCOS.forEach((b) => {
@@ -1640,8 +1639,12 @@
       return Array.from(dateMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
     })();
 
+    const ALL_UNIQUE_SUBS = Array.from(
+      new Set(ENRICHED_BLOCOS.map((b) => b.subprefeitura).filter(Boolean))
+    ).sort((a, b) => a.localeCompare(b, "pt-BR"));
+
     // =========================================================================
-    // CONSTRUÇÃO DE FILTROS VISUAIS (TODOS MULTI-SELECIONÁVEIS)
+    // CONSTRUÇÃO DE FILTROS VISUAIS (SELEÇÃO MÚLTIPLA EM TODOS)
     // =========================================================================
     function renderTurnoFilters() {
       const container = document.getElementById("turno-filters");
@@ -1738,13 +1741,11 @@
             } else {
               state.periodos.add(clicked);
             }
-            // Se marcou os 3 períodos ao mesmo tempo, equivale a Todos os Períodos
             if (state.periodos.size === 3) {
               state.periodos.clear();
             }
           }
 
-          // Se houver datas selecionadas que não pertencem a nenhum dos períodos ativos, remove só as datas incompatíveis
           if (state.periodos.size > 0 && state.datas.size > 0) {
             let removeuAlgumaData = false;
             Array.from(state.datas).forEach((dtStr) => {
@@ -1770,6 +1771,7 @@
       });
     }
 
+    // Múltipla seleção de Data & Dia da Semana (toque em quantas datas quiser)
     function renderDateFilters() {
       const container = document.getElementById("date-filters");
       const allBtnActive = state.datas.size === 0;
@@ -1796,7 +1798,7 @@
           <button
             type="button"
             data-date="${d.dateStr}"
-            title="${d.diaSemana}, ${d.dateStr} (toque para combinar mais de um dia)"
+            title="${d.diaSemana}, ${d.dateStr} — clique para somar mais dias"
             aria-pressed="${isActive}"
             class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               isActive
@@ -1829,8 +1831,6 @@
             }
           }
 
-          // Se marcou uma nova data cujo período não estava incluído no filtro de Períodos,
-          // adiciona automaticamente o período correspondente (ou limpa se cobrir todos) para não esconder o dia escolhido
           if (state.datas.size > 0 && state.periodos.size > 0) {
             let alterouPeriodo = false;
             state.datas.forEach((dtStr) => {
@@ -1864,27 +1864,100 @@
       });
     }
 
-    function populateSubprefeituras() {
-      const select = document.getElementById("subprefeitura-select");
-      const uniqueSubs = Array.from(new Set(ENRICHED_BLOCOS.map((b) => b.subprefeitura).filter(Boolean)))
-        .sort((a, b) => a.localeCompare(b, "pt-BR"));
+    // Múltipla seleção de Subprefeituras em pílulas horizontais
+    function renderSubprefeituraFilters() {
+      document.getElementById("stat-regioes").textContent = String(ALL_UNIQUE_SUBS.length);
 
-      document.getElementById("stat-regioes").textContent = String(uniqueSubs.length);
+      let pillContainer = document.getElementById("subprefeitura-filters");
+      if (!pillContainer) {
+        const oldSelect = document.getElementById("subprefeitura-select");
+        if (oldSelect) {
+          const colWrapper = oldSelect.closest(".lg\\:col-span-4");
+          if (colWrapper) {
+            colWrapper.classList.remove("lg:col-span-4");
+            colWrapper.classList.add("lg:col-span-12");
+          }
+          const dateCol = document.getElementById("date-filters")?.closest(".lg\\:col-span-8");
+          if (dateCol) {
+            dateCol.classList.remove("lg:col-span-8");
+            dateCol.classList.add("lg:col-span-12");
+          }
+          const selectWrapper = oldSelect.parentElement;
+          pillContainer = document.createElement("div");
+          pillContainer.id = "subprefeitura-filters";
+          pillContainer.className = "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1";
+          selectWrapper.replaceWith(pillContainer);
+        }
+      }
+      if (!pillContainer) return;
 
-      uniqueSubs.forEach((sub) => {
-        const opt = document.createElement("option");
-        opt.value = sub;
-        opt.textContent = sub;
-        select.appendChild(opt);
-      });
+      const allActive = state.subprefeituras.size === 0;
+      let html = `
+        <button
+          type="button"
+          data-sub="TODAS"
+          aria-pressed="${allActive}"
+          class="sub-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+            allActive
+              ? "bg-purple-700 text-white border-purple-700 shadow-sm"
+              : "bg-purple-50/60 text-purple-900 border-purple-200/80 hover:bg-purple-100/80"
+          }"
+        >
+          ${ICONS.mapPin}
+          <span>Todas as Regiões</span>
+        </button>
+      `;
 
-      select.addEventListener("change", () => {
-        state.subprefeitura = select.value;
-        trackEvent("filtrar_blocos", {
-          tipo_filtro: "subprefeitura",
-          valor_selecionado: state.subprefeitura
+      html += ALL_UNIQUE_SUBS.map((sub) => {
+        const isActive = state.subprefeituras.has(sub);
+        return `
+          <button
+            type="button"
+            data-sub="${escapeHTML(sub)}"
+            aria-pressed="${isActive}"
+            title="Filtrar por ${escapeHTML(sub)} — clique para somar regiões"
+            class="sub-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              isActive
+                ? "bg-purple-700 text-white border-purple-700 shadow-sm"
+                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50/70 hover:border-purple-200"
+            }"
+          >
+            <span>${escapeHTML(sub)}</span>
+            ${isActive ? `<span class="text-[10px] font-extrabold px-1 rounded bg-white/25">✓</span>` : ""}
+          </button>
+        `;
+      }).join("");
+
+      pillContainer.innerHTML = html;
+
+      pillContainer.querySelectorAll(".sub-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const clicked = btn.dataset.sub;
+          if (clicked === "TODAS") {
+            state.subprefeituras.clear();
+          } else {
+            if (state.subprefeituras.has(clicked)) {
+              state.subprefeituras.delete(clicked);
+            } else {
+              state.subprefeituras.add(clicked);
+            }
+            if (state.subprefeituras.size === ALL_UNIQUE_SUBS.length) {
+              state.subprefeituras.clear();
+            }
+          }
+
+          const valorGA = state.subprefeituras.size === 0
+            ? "TODAS"
+            : Array.from(state.subprefeituras).sort().join("+");
+
+          trackEvent("filtrar_blocos", {
+            tipo_filtro: "subprefeitura",
+            valor_selecionado: valorGA
+          });
+
+          renderSubprefeituraFilters();
+          updateView();
         });
-        updateView();
       });
     }
 
@@ -1908,7 +1981,7 @@
           return false;
         }
 
-        if (state.subprefeitura !== "TODAS" && item.subprefeitura !== state.subprefeitura) {
+        if (state.subprefeituras.size > 0 && !state.subprefeituras.has(item.subprefeitura)) {
           return false;
         }
 
@@ -2227,7 +2300,11 @@
         tags.push(`Datas: ${datasOrdenadas.join(" + ")}`);
       }
 
-      if (state.subprefeitura !== "TODAS") tags.push(state.subprefeitura);
+      if (state.subprefeituras.size > 0) {
+        const subsOrdenadas = Array.from(state.subprefeituras).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        tags.push(`Regiões: ${subsOrdenadas.join(" + ")}`);
+      }
+
       if (state.search.trim()) tags.push(`Busca: "${state.search.trim()}"`);
 
       const summaryEl = document.getElementById("active-filter-summary");
@@ -2256,7 +2333,7 @@
           emptyDesc.textContent = "Clique no coração em qualquer bloco na visualização em Cards ou Lista para montar seu roteiro pessoal do Carnaval 2027.";
         } else {
           emptyTitle.textContent = "Nenhum bloco encontrado com esses filtros";
-          emptyDesc.textContent = "Experimente limpar um dos filtros de turno, data, período ou termo digitado.";
+          emptyDesc.textContent = "Experimente limpar um dos filtros de turno, data, período, região ou termo digitado.";
         }
         return;
       }
@@ -2333,7 +2410,7 @@
       state.turnos.clear();
       state.periodos.clear();
       state.datas.clear();
-      state.subprefeitura = "TODAS";
+      state.subprefeituras.clear();
       state.onlyFavorites = false;
 
       trackEvent("limpar_filtros");
@@ -2341,11 +2418,11 @@
       const searchInput = document.getElementById("search-input");
       searchInput.value = "";
       document.getElementById("clear-search-btn").classList.add("hidden");
-      document.getElementById("subprefeitura-select").value = "TODAS";
 
       renderTurnoFilters();
       renderPeriodoFilters();
       renderDateFilters();
+      renderSubprefeituraFilters();
       updateView();
     }
 
@@ -2358,7 +2435,7 @@
       renderTurnoFilters();
       renderPeriodoFilters();
       renderDateFilters();
-      populateSubprefeituras();
+      renderSubprefeituraFilters();
 
       const searchInput = document.getElementById("search-input");
       const clearSearchBtn = document.getElementById("clear-search-btn");

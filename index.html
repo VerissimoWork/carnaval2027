@@ -1166,7 +1166,7 @@
       { no: 780, subprefeitura: "Vila Prudente", id2027: "751", bloco: "AME OU ODEIE", dataRaw: "07/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "Av. Ver. Abel Ferreira, 1250 ao 1718", concentracao: "12:30", inicio: "14:30", termino: "17:30" }
     ];
 
-       // =========================================================================
+        // =========================================================================
     // UTILITÁRIOS DE DATA (2027), DIA DA SEMANA, TURNOS E FAVORITOS
     // =========================================================================
     const STORAGE_KEY = "blocos_sp_2027_favoritos_v1";
@@ -1356,7 +1356,7 @@
       };
 
       const zonaPorSub = {
-        "Sé": "centro regiao central baia augusta consolacao bela vista bixiga santa cecilia barra funda bom retiro liberdade republica",
+        "Sé": "centro regiao central baixo augusta consolacao bela vista bixiga santa cecilia barra funda bom retiro liberdade republica",
         "Pinheiros": "zona oeste zo vila madalena faria lima itaim bibi jardins sumare",
         "Lapa": "zona oeste zo pompeia perdizes barra funda vila romana leopoldina sumare",
         "Butantã": "zona oeste zo usp rio pequeno morumbi caxingui",
@@ -1396,20 +1396,19 @@
         const mNum = Number(mm);
         const nomeMes = mNum === 1 ? "janeiro jan" : mNum === 2 ? "fevereiro fev" : "";
         datasVariacoes = [
-          item.dateStr,          // 31/01/2027
-          `${dd}/${mm}`,         // 31/01
-          `${dNum}/${mNum}`,     // 31/1
-          `${dd} ${mm}`,         // 31 01
-          `${dd}`,               // 31
-          `${dNum}`,             // 6 (para 06)
-          `dia${dNum}`,          // dia31
-          `dia${dd}`,            // dia06
-          yyyy,                  // 2027
+          item.dateStr,
+          `${dd}/${mm}`,
+          `${dNum}/${mNum}`,
+          `${dd} ${mm}`,
+          `${dd}`,
+          `${dNum}`,
+          `dia${dNum}`,
+          `dia${dd}`,
+          yyyy,
           nomeMes
         ].join(" ");
       }
 
-      // Expande abreviações de logradouros
       const trajetoExpandido = String(item.trajeto || "")
         .replace(/\bR\./gi, "Rua ")
         .replace(/\bAv\./gi, "Avenida ")
@@ -1424,7 +1423,6 @@
         .replace(/\bDr\./gi, "Doutor ")
         .replace(/\bProf\./gi, "Professor ");
 
-      // Sinônimos de período (ex: "pre", "pos", "carnaval")
       const periodoExtra = item.periodo === "Pré Carnaval"
         ? "pre carnaval precarnaval esquenta"
         : item.periodo === "Pós Carnaval"
@@ -1455,15 +1453,12 @@
       ].join(" ");
 
       const baseNorm = normalizeSearchToken(tudoJunto);
-      // Mantém também tokens com barra (ex: 31/01) e sem barra
       const baseSemBarra = baseNorm.replace(/\//g, " ");
       const wordsSet = new Set([
         ...baseNorm.split(" ").filter(Boolean),
         ...baseSemBarra.split(" ").filter(Boolean)
       ]);
 
-      // Conjunto específico de números válidos do bloco (dia, mês, ano, ID, nº, hora cheia)
-      // Evita que buscar "31" dê falso positivo em rua número "310" ou horário "13:31"
       const exactNumbers = new Set();
       if (item.dateStr) {
         const [dd, mm, yyyy] = item.dateStr.split("/");
@@ -1535,7 +1530,7 @@
     const BLOCOS_BY_KEY = new Map(ENRICHED_BLOCOS.map((b) => [b.key, b]));
 
     // =========================================================================
-    // ESTADO DA APLICAÇÃO
+    // ESTADO DA APLICAÇÃO (MULTI-SELEÇÃO EM TURNOS, PERÍODOS E DATAS)
     // =========================================================================
     function loadFavorites() {
       try {
@@ -1556,9 +1551,9 @@
 
     const state = {
       search: "",
-      turnos: new Set(),
-      periodo: "TODOS",
-      data: "TODAS",
+      turnos: new Set(),    // Vazio = Todos os Turnos
+      periodos: new Set(),  // Vazio = Todos os Períodos
+      datas: new Set(),     // Vazio = Todas as Datas
       subprefeitura: "TODAS",
       onlyFavorites: false,
       viewMode: "cards",
@@ -1580,29 +1575,20 @@
       const { fullText, words, exactNumbers } = item._search;
 
       return tokens.every((token) => {
-        // Palavra-chave dinâmica para favoritos ("favorito", "favoritos", "salvos")
         if (token === "favorito" || token === "favoritos" || token === "salvo" || token === "salvos") {
           return isFav;
         }
-
-        // Se digitou data com barra (ex: "31/01" ou "31/1")
         if (token.includes("/")) {
           return words.includes(token) || fullText.includes(token);
         }
-
-        // Se digitou número puro (ex: "31", "06", "385", "14")
         if (/^\d+$/.test(token)) {
           return exactNumbers.has(token) || exactNumbers.has(String(Number(token)));
         }
-
-        // Busca direta por trecho em qualquer campo ou sinônimo
         if (fullText.includes(token)) return true;
 
-        // Tolerância a 1 letra trocada/faltando em palavras >= 5 caracteres
         if (token.length >= 5) {
           return words.some((w) => w.length >= 4 && isOneEditAway(token, w));
         }
-
         return false;
       });
     }
@@ -1637,8 +1623,25 @@
       return { icon: ICONS.sparkles, classes: "bg-purple-50 text-purple-800 border-purple-200" };
     }
 
+    // Mapa auxiliar de datas únicas ordenadas para reutilização rápida
+    const ALL_UNIQUE_DATES = (() => {
+      const dateMap = new Map();
+      ENRICHED_BLOCOS.forEach((b) => {
+        if (b.dateStr && !dateMap.has(b.dateStr)) {
+          dateMap.set(b.dateStr, {
+            dateStr: b.dateStr,
+            sortKey: b.sortKey,
+            diaCurto: b.diaCurto,
+            diaSemana: b.diaSemana,
+            shortDate: b.shortDate
+          });
+        }
+      });
+      return Array.from(dateMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+    })();
+
     // =========================================================================
-    // CONSTRUÇÃO DE FILTROS VISUAIS
+    // CONSTRUÇÃO DE FILTROS VISUAIS (TODOS MULTI-SELECIONÁVEIS)
     // =========================================================================
     function renderTurnoFilters() {
       const container = document.getElementById("turno-filters");
@@ -1704,7 +1707,7 @@
       const periodos = ["TODOS", "Pré Carnaval", "Período Carnaval", "Pós Carnaval"];
 
       container.innerHTML = periodos.map((p) => {
-        const isActive = state.periodo === p;
+        const isActive = p === "TODOS" ? state.periodos.size === 0 : state.periodos.has(p);
         const label = p === "TODOS" ? "Todos os Períodos" : p;
         return `
           <button
@@ -1719,27 +1722,47 @@
           >
             ${ICONS.sparkles}
             <span>${label}</span>
+            ${isActive && p !== "TODOS" ? `<span class="text-[11px] font-extrabold px-1.5 py-0.2 rounded-full bg-white/25">✓</span>` : ""}
           </button>
         `;
       }).join("");
 
       container.querySelectorAll(".periodo-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.periodo = btn.dataset.periodo;
-
-          if (state.periodo !== "TODOS" && state.data !== "TODAS") {
-            const dataPertenceAoPeriodo = ENRICHED_BLOCOS.some(
-              (b) => b.dateStr === state.data && b.periodo === state.periodo
-            );
-            if (!dataPertenceAoPeriodo) {
-              state.data = "TODAS";
-              renderDateFilters();
+          const clicked = btn.dataset.periodo;
+          if (clicked === "TODOS") {
+            state.periodos.clear();
+          } else {
+            if (state.periodos.has(clicked)) {
+              state.periodos.delete(clicked);
+            } else {
+              state.periodos.add(clicked);
+            }
+            // Se marcou os 3 períodos ao mesmo tempo, equivale a Todos os Períodos
+            if (state.periodos.size === 3) {
+              state.periodos.clear();
             }
           }
 
+          // Se houver datas selecionadas que não pertencem a nenhum dos períodos ativos, remove só as datas incompatíveis
+          if (state.periodos.size > 0 && state.datas.size > 0) {
+            let removeuAlgumaData = false;
+            Array.from(state.datas).forEach((dtStr) => {
+              const compativel = ENRICHED_BLOCOS.some(
+                (b) => b.dateStr === dtStr && state.periodos.has(b.periodo)
+              );
+              if (!compativel) {
+                state.datas.delete(dtStr);
+                removeuAlgumaData = true;
+              }
+            });
+            if (removeuAlgumaData) renderDateFilters();
+          }
+
+          const valorGA = state.periodos.size === 0 ? "TODOS" : Array.from(state.periodos).join("+");
           trackEvent("filtrar_blocos", {
             tipo_filtro: "periodo",
-            valor_selecionado: state.periodo
+            valor_selecionado: valorGA
           });
           renderPeriodoFilters();
           updateView();
@@ -1749,22 +1772,8 @@
 
     function renderDateFilters() {
       const container = document.getElementById("date-filters");
-      const dateMap = new Map();
-      ENRICHED_BLOCOS.forEach((b) => {
-        if (b.dateStr && !dateMap.has(b.dateStr)) {
-          dateMap.set(b.dateStr, {
-            dateStr: b.dateStr,
-            sortKey: b.sortKey,
-            diaCurto: b.diaCurto,
-            diaSemana: b.diaSemana,
-            shortDate: b.shortDate
-          });
-        }
-      });
+      const allBtnActive = state.datas.size === 0;
 
-      const dates = Array.from(dateMap.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-
-      const allBtnActive = state.data === "TODAS";
       let html = `
         <button
           type="button"
@@ -1781,13 +1790,13 @@
         </button>
       `;
 
-      html += dates.map((d) => {
-        const isActive = state.data === d.dateStr;
+      html += ALL_UNIQUE_DATES.map((d) => {
+        const isActive = state.datas.has(d.dateStr);
         return `
           <button
             type="button"
             data-date="${d.dateStr}"
-            title="${d.diaSemana}, ${d.dateStr}"
+            title="${d.diaSemana}, ${d.dateStr} (toque para combinar mais de um dia)"
             aria-pressed="${isActive}"
             class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               isActive
@@ -1797,6 +1806,7 @@
           >
             <span class="font-extrabold ${isActive ? "text-teal-100" : "text-teal-700"}">${d.diaCurto}</span>
             <span>${d.shortDate}</span>
+            ${isActive ? `<span class="text-[10px] font-extrabold px-1 rounded bg-white/25">✓</span>` : ""}
           </button>
         `;
       }).join("");
@@ -1805,21 +1815,48 @@
 
       container.querySelectorAll(".date-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.data = btn.dataset.date;
-
-          if (state.data !== "TODAS" && state.periodo !== "TODOS") {
-            const compativel = ENRICHED_BLOCOS.some(
-              (b) => b.dateStr === state.data && b.periodo === state.periodo
-            );
-            if (!compativel) {
-              state.periodo = "TODOS";
-              renderPeriodoFilters();
+          const clicked = btn.dataset.date;
+          if (clicked === "TODAS") {
+            state.datas.clear();
+          } else {
+            if (state.datas.has(clicked)) {
+              state.datas.delete(clicked);
+            } else {
+              state.datas.add(clicked);
+            }
+            if (state.datas.size === ALL_UNIQUE_DATES.length) {
+              state.datas.clear();
             }
           }
 
+          // Se marcou uma nova data cujo período não estava incluído no filtro de Períodos,
+          // adiciona automaticamente o período correspondente (ou limpa se cobrir todos) para não esconder o dia escolhido
+          if (state.datas.size > 0 && state.periodos.size > 0) {
+            let alterouPeriodo = false;
+            state.datas.forEach((dtStr) => {
+              const jaCoberto = ENRICHED_BLOCOS.some(
+                (b) => b.dateStr === dtStr && state.periodos.has(b.periodo)
+              );
+              if (!jaCoberto) {
+                ENRICHED_BLOCOS.forEach((b) => {
+                  if (b.dateStr === dtStr && b.periodo) {
+                    state.periodos.add(b.periodo);
+                    alterouPeriodo = true;
+                  }
+                });
+              }
+            });
+            if (state.periodos.size >= 3) {
+              state.periodos.clear();
+              alterouPeriodo = true;
+            }
+            if (alterouPeriodo) renderPeriodoFilters();
+          }
+
+          const valorGA = state.datas.size === 0 ? "TODAS" : Array.from(state.datas).sort().join("+");
           trackEvent("filtrar_blocos", {
             tipo_filtro: "data",
-            valor_selecionado: state.data
+            valor_selecionado: valorGA
           });
           renderDateFilters();
           updateView();
@@ -1863,9 +1900,17 @@
           if (!bateAlgumTurno) return false;
         }
 
-        if (state.periodo !== "TODOS" && item.periodo !== state.periodo) return false;
-        if (state.data !== "TODAS" && item.dateStr !== state.data) return false;
-        if (state.subprefeitura !== "TODAS" && item.subprefeitura !== state.subprefeitura) return false;
+        if (state.periodos.size > 0 && !state.periodos.has(item.periodo)) {
+          return false;
+        }
+
+        if (state.datas.size > 0 && !state.datas.has(item.dateStr)) {
+          return false;
+        }
+
+        if (state.subprefeitura !== "TODAS" && item.subprefeitura !== state.subprefeitura) {
+          return false;
+        }
 
         if (state.search && state.search.trim()) {
           if (!matchesUniversalSearch(item, state.search)) return false;
@@ -2159,6 +2204,7 @@
 
       const tags = [];
       if (state.onlyFavorites) tags.push("Apenas favoritos");
+
       if (state.turnos.size > 0) {
         const labels = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
         const nomesTurnos = ["manha", "tarde", "noite"]
@@ -2167,11 +2213,20 @@
           .join(" + ");
         tags.push(`Turno: ${nomesTurnos}`);
       }
-      if (state.periodo !== "TODOS") tags.push(state.periodo);
-      if (state.data !== "TODAS") {
-        const parsed = parseDataBR(state.data);
-        tags.push(`${parsed.diaSemana}, ${state.data}`);
+
+      if (state.periodos.size > 0) {
+        const ordemPeriodos = ["Pré Carnaval", "Período Carnaval", "Pós Carnaval"]
+          .filter((p) => state.periodos.has(p));
+        tags.push(ordemPeriodos.join(" + "));
       }
+
+      if (state.datas.size > 0) {
+        const datasOrdenadas = ALL_UNIQUE_DATES
+          .filter((d) => state.datas.has(d.dateStr))
+          .map((d) => `${d.diaCurto} ${d.shortDate}`);
+        tags.push(`Datas: ${datasOrdenadas.join(" + ")}`);
+      }
+
       if (state.subprefeitura !== "TODAS") tags.push(state.subprefeitura);
       if (state.search.trim()) tags.push(`Busca: "${state.search.trim()}"`);
 
@@ -2276,8 +2331,8 @@
     function resetAllFilters() {
       state.search = "";
       state.turnos.clear();
-      state.periodo = "TODOS";
-      state.data = "TODAS";
+      state.periodos.clear();
+      state.datas.clear();
       state.subprefeitura = "TODAS";
       state.onlyFavorites = false;
 
@@ -2309,7 +2364,6 @@
       const clearSearchBtn = document.getElementById("clear-search-btn");
       let searchTrackTimer = null;
 
-      // Atualiza o placeholder automaticamente para comunicar a busca inteligente
       searchInput.placeholder = "Busque por nome, bairro, zona, rua, data, dia da semana ou turno (ex: pinheiros 31 manhã)...";
 
       searchInput.addEventListener("input", () => {

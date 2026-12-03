@@ -1166,7 +1166,7 @@
       { no: 780, subprefeitura: "Vila Prudente", id2027: "751", bloco: "AME OU ODEIE", dataRaw: "07/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "Av. Ver. Abel Ferreira, 1250 ao 1718", concentracao: "12:30", inicio: "14:30", termino: "17:30" }
     ];
 
-    // =========================================================================
+       // =========================================================================
     // UTILITÁRIOS DE DATA (2027), DIA DA SEMANA, TURNOS E FAVORITOS
     // =========================================================================
     const STORAGE_KEY = "blocos_sp_2027_favoritos_v1";
@@ -1181,7 +1181,7 @@
 
     function parseDataBR(dataRaw) {
       const match = String(dataRaw || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
-      if (!match) return { dateStr: "", dateObj: null, sortKey: "99999999", diaSemana: "", diaCurto: "" };
+      if (!match) return { dateStr: "", shortDate: "", dateObj: null, sortKey: "99999999", diaSemana: "", diaCurto: "" };
       const [, dd, mm, yyyy] = match;
       const dateObj = new Date(Number(yyyy), Number(mm) - 1, Number(dd), 12, 0, 0);
       const dayIdx = dateObj.getDay();
@@ -1201,14 +1201,30 @@
       return Number(match[1]) * 60 + Number(match[2]);
     }
 
+    function faixaDeMinutos(mins) {
+      if (mins < 12 * 60) return "manha";
+      if (mins < 18 * 60) return "tarde";
+      return "noite";
+    }
+
     function classificarTurno(item) {
       let mins = horaParaMinutos(item.inicio);
       if (item.inicio === "00:00" && item.concentracao && item.concentracao !== "00:00") {
         mins = horaParaMinutos(item.concentracao);
       }
-      if (mins < 12 * 60) return "manha";
-      if (mins < 18 * 60) return "tarde";
-      return "noite";
+      return faixaDeMinutos(mins);
+    }
+
+    function obterTurnosCompativeis(item) {
+      const turnos = new Set();
+      const temConc = item.concentracao && item.concentracao !== "00:00";
+      const temInicio = item.inicio && item.inicio !== "00:00";
+
+      if (temConc) turnos.add(faixaDeMinutos(horaParaMinutos(item.concentracao)));
+      if (temInicio) turnos.add(faixaDeMinutos(horaParaMinutos(item.inicio)));
+      if (turnos.size === 0) turnos.add("tarde");
+
+      return Array.from(turnos);
     }
 
     function getBlocoKey(item) {
@@ -1309,11 +1325,195 @@
       return `https://api.whatsapp.com/send?text=${encodeURIComponent(texto)}`;
     }
 
+    // =========================================================================
+    // MOTOR DE BUSCA UNIVERSAL (TUDO É PALAVRA-CHAVE)
+    // =========================================================================
+    function normalizeSearchToken(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[.,;:\-_()[\]"'!?•|]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function expandirHoras(horaStr) {
+      const match = String(horaStr || "").match(/^(\d{1,2}):(\d{2})$/);
+      if (!match || horaStr === "00:00") return "";
+      const hh = Number(match[1]);
+      const mm = match[2];
+      return mm === "00"
+        ? `${horaStr} ${hh}h ${hh}hs ${hh}horas`
+        : `${horaStr} ${hh}h${mm}`;
+    }
+
+    function criarIndiceUniversal(item) {
+      const turnoSinonimos = {
+        manha: "manha matutino cedo",
+        tarde: "tarde vespertino",
+        noite: "noite noturno"
+      };
+
+      const zonaPorSub = {
+        "Sé": "centro regiao central baia augusta consolacao bela vista bixiga santa cecilia barra funda bom retiro liberdade republica",
+        "Pinheiros": "zona oeste zo vila madalena faria lima itaim bibi jardins sumare",
+        "Lapa": "zona oeste zo pompeia perdizes barra funda vila romana leopoldina sumare",
+        "Butantã": "zona oeste zo usp rio pequeno morumbi caxingui",
+        "Vila Mariana": "zona sul zs ibirapuera moema saude paraiso ana rosa",
+        "Santo Amaro": "zona sul zs chafariz laguna brooklin campo belo",
+        "Ipiranga": "zona sul zs sacoma moinho velho",
+        "Jabaquara": "zona sul zs vila guarani mascote",
+        "Campo Limpo": "zona sul zs paraisopolis",
+        "Capela do Socorro": "zona sul zs interlagos grajau cidade dutra veleiros",
+        "M'Boi Mirim": "zona sul zs jardim angela jardim sao luis",
+        "Cidade Ademar": "zona sul zs cupece",
+        "Parelheiros": "zona sul zs extremo sul",
+        "Santana/Tucuruvi": "zona norte zn santana tucuruvi parada inglesa caetano alvares mandaqui",
+        "Casa Verde": "zona norte zn limao cachoeirinha",
+        "Freguesia/Brasilândia": "zona norte zn freguesia do o brasilandia",
+        "Vila Maria/Vila Guilherme": "zona norte zn vila maria vila guilherme trote",
+        "Jaçanã/Tremembé": "zona norte zn jacana tremembe cantareira",
+        "Pirituba/Jaraguá": "zona norte zona oeste pirituba jaragua",
+        "Perus": "zona norte zn perus",
+        "Mooca": "zona leste zl tatuape belem bresser agua rasa pari caninde",
+        "Penha": "zona leste zl vila matilde cangaiba patriarca",
+        "Itaquera": "zona leste zl corinthians",
+        "Vila Prudente": "zona leste zl vila alpina",
+        "São Mateus": "zona leste zl sao mateus",
+        "Sapopemba": "zona leste zl",
+        "S. Miguel Paulista": "zona leste zl sao miguel paulista vila curuca",
+        "Itaim Paulista": "zona leste zl",
+        "Cidade Tiradentes": "zona leste zl tiradentes",
+        "Ermelino Matarazzo": "zona leste zl ermelino",
+        "Guaianases": "zona leste zl guaianazes"
+      };
+
+      let datasVariacoes = "";
+      if (item.dateStr) {
+        const [dd, mm, yyyy] = item.dateStr.split("/");
+        const dNum = Number(dd);
+        const mNum = Number(mm);
+        const nomeMes = mNum === 1 ? "janeiro jan" : mNum === 2 ? "fevereiro fev" : "";
+        datasVariacoes = [
+          item.dateStr,          // 31/01/2027
+          `${dd}/${mm}`,         // 31/01
+          `${dNum}/${mNum}`,     // 31/1
+          `${dd} ${mm}`,         // 31 01
+          `${dd}`,               // 31
+          `${dNum}`,             // 6 (para 06)
+          `dia${dNum}`,          // dia31
+          `dia${dd}`,            // dia06
+          yyyy,                  // 2027
+          nomeMes
+        ].join(" ");
+      }
+
+      // Expande abreviações de logradouros
+      const trajetoExpandido = String(item.trajeto || "")
+        .replace(/\bR\./gi, "Rua ")
+        .replace(/\bAv\./gi, "Avenida ")
+        .replace(/\bPça\.?/gi, "Praça ")
+        .replace(/\bPca\.?/gi, "Praça ")
+        .replace(/\bLgo\.?/gi, "Largo ")
+        .replace(/\bAl\./gi, "Alameda ")
+        .replace(/\bTv\./gi, "Travessa ")
+        .replace(/\bVd\./gi, "Viaduto ")
+        .replace(/\bPte\./gi, "Ponte ")
+        .replace(/\bCel\./gi, "Coronel ")
+        .replace(/\bDr\./gi, "Doutor ")
+        .replace(/\bProf\./gi, "Professor ");
+
+      // Sinônimos de período (ex: "pre", "pos", "carnaval")
+      const periodoExtra = item.periodo === "Pré Carnaval"
+        ? "pre carnaval precarnaval esquenta"
+        : item.periodo === "Pós Carnaval"
+          ? "pos carnaval poscarnaval ressaca"
+          : "periodo carnaval feriado";
+
+      const diaSemanaSemFeira = String(item.diaSemana || "").replace("-feira", "");
+
+      const tudoJunto = [
+        item.bloco,
+        `id${item.id2027}`,
+        item.id2027,
+        `#${item.no}`,
+        item.subprefeitura,
+        zonaPorSub[item.subprefeitura] || "",
+        item.trajeto,
+        trajetoExpandido,
+        item.periodo,
+        periodoExtra,
+        item.diaSemana,
+        diaSemanaSemFeira,
+        item.diaCurto,
+        datasVariacoes,
+        expandirHoras(item.concentracao),
+        expandirHoras(item.inicio),
+        expandirHoras(item.termino),
+        item.turnosCompativeis.map((t) => turnoSinonimos[t] || "").join(" ")
+      ].join(" ");
+
+      const baseNorm = normalizeSearchToken(tudoJunto);
+      // Mantém também tokens com barra (ex: 31/01) e sem barra
+      const baseSemBarra = baseNorm.replace(/\//g, " ");
+      const wordsSet = new Set([
+        ...baseNorm.split(" ").filter(Boolean),
+        ...baseSemBarra.split(" ").filter(Boolean)
+      ]);
+
+      // Conjunto específico de números válidos do bloco (dia, mês, ano, ID, nº, hora cheia)
+      // Evita que buscar "31" dê falso positivo em rua número "310" ou horário "13:31"
+      const exactNumbers = new Set();
+      if (item.dateStr) {
+        const [dd, mm, yyyy] = item.dateStr.split("/");
+        exactNumbers.add(dd);
+        exactNumbers.add(String(Number(dd)));
+        exactNumbers.add(mm);
+        exactNumbers.add(String(Number(mm)));
+        exactNumbers.add(yyyy);
+      }
+      exactNumbers.add(String(item.id2027));
+      exactNumbers.add(String(item.no));
+      [item.concentracao, item.inicio, item.termino].forEach((h) => {
+        const m = String(h || "").match(/^(\d{1,2}):(\d{2})$/);
+        if (m && h !== "00:00") {
+          exactNumbers.add(m[1]);
+          exactNumbers.add(String(Number(m[1])));
+        }
+      });
+
+      return {
+        fullText: `${baseNorm} ${baseSemBarra}`,
+        words: Array.from(wordsSet),
+        exactNumbers
+      };
+    }
+
+    function isOneEditAway(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, edits = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) {
+          i++; j++;
+        } else {
+          edits++;
+          if (edits > 1) return false;
+          if (a.length > b.length) i++;
+          else if (b.length > a.length) j++;
+          else { i++; j++; }
+        }
+      }
+      if (i < a.length || j < b.length) edits++;
+      return edits <= 1;
+    }
+
     const ENRICHED_BLOCOS = BLOCOS_DATA.map((item) => {
       const d = parseDataBR(item.dataRaw);
       const turno = classificarTurno(item);
+      const turnosCompativeis = obterTurnosCompativeis(item);
       const periodoNorm = (item.periodo || "").trim();
-      return {
+      const enriched = {
         ...item,
         key: getBlocoKey(item),
         periodo: periodoNorm,
@@ -1325,8 +1525,11 @@
         dataCompletaFormatada: d.dateStr ? `${d.diaSemana}, ${d.dateStr}` : item.dataRaw,
         dataCurtaFormatada: d.shortDate ? `${d.diaCurto} ${d.shortDate}` : item.dataRaw,
         inicioMin: horaParaMinutos(item.inicio),
-        turno
+        turno,
+        turnosCompativeis
       };
+      enriched._search = criarIndiceUniversal(enriched);
+      return enriched;
     });
 
     const BLOCOS_BY_KEY = new Map(ENRICHED_BLOCOS.map((b) => [b.key, b]));
@@ -1353,7 +1556,7 @@
 
     const state = {
       search: "",
-      turno: "todos",
+      turnos: new Set(),
       periodo: "TODOS",
       data: "TODAS",
       subprefeitura: "TODAS",
@@ -1362,6 +1565,47 @@
       sortBy: "date",
       favorites: loadFavorites()
     };
+
+    const STOP_WORDS = new Set(["de", "da", "do", "das", "dos", "em", "no", "na", "nos", "nas", "dia", "as", "os", "e", "ou", "por", "para", "com"]);
+
+    function matchesUniversalSearch(item, rawQuery) {
+      const qNorm = normalizeSearchToken(rawQuery);
+      if (!qNorm) return true;
+
+      let tokens = qNorm.split(" ").filter(Boolean);
+      const meaningful = tokens.filter((t) => !STOP_WORDS.has(t));
+      if (meaningful.length > 0) tokens = meaningful;
+
+      const isFav = state.favorites.has(item.key);
+      const { fullText, words, exactNumbers } = item._search;
+
+      return tokens.every((token) => {
+        // Palavra-chave dinâmica para favoritos ("favorito", "favoritos", "salvos")
+        if (token === "favorito" || token === "favoritos" || token === "salvo" || token === "salvos") {
+          return isFav;
+        }
+
+        // Se digitou data com barra (ex: "31/01" ou "31/1")
+        if (token.includes("/")) {
+          return words.includes(token) || fullText.includes(token);
+        }
+
+        // Se digitou número puro (ex: "31", "06", "385", "14")
+        if (/^\d+$/.test(token)) {
+          return exactNumbers.has(token) || exactNumbers.has(String(Number(token)));
+        }
+
+        // Busca direta por trecho em qualquer campo ou sinônimo
+        if (fullText.includes(token)) return true;
+
+        // Tolerância a 1 letra trocada/faltando em palavras >= 5 caracteres
+        if (token.length >= 5) {
+          return words.some((w) => w.length >= 4 && isOneEditAway(token, w));
+        }
+
+        return false;
+      });
+    }
 
     // =========================================================================
     // ÍCONES SVG INLINE REUTILIZÁVEIS
@@ -1394,43 +1638,60 @@
     }
 
     // =========================================================================
-    // CONSTRUÇÃO DE FILTROS VISUAIS (COM EVENTOS GA4 INTEGRADOS)
+    // CONSTRUÇÃO DE FILTROS VISUAIS
     // =========================================================================
     function renderTurnoFilters() {
       const container = document.getElementById("turno-filters");
       const options = [
         { id: "todos", label: "Todos os Turnos", sub: "Qualquer horário", icon: ICONS.clockAll, activeClass: "bg-purple-700 text-white border-purple-700 shadow-sm", idleClass: "bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50/60" },
-        { id: "manha", label: "Manhã", sub: "Antes das 12h", icon: ICONS.sun, activeClass: "bg-amber-500 text-white border-amber-500 shadow-sm", idleClass: "bg-amber-50/50 text-amber-900 border-amber-200/80 hover:bg-amber-100/70" },
-        { id: "tarde", label: "Tarde", sub: "12h às 17h59", icon: ICONS.sunset, activeClass: "bg-orange-600 text-white border-orange-600 shadow-sm", idleClass: "bg-orange-50/50 text-orange-900 border-orange-200/80 hover:bg-orange-100/70" },
-        { id: "noite", label: "Noite", sub: "A partir das 18h", icon: ICONS.moon, activeClass: "bg-indigo-700 text-white border-indigo-700 shadow-sm", idleClass: "bg-indigo-50/50 text-indigo-900 border-indigo-200/80 hover:bg-indigo-100/70" }
+        { id: "manha", label: "Manhã", sub: "Toque p/ combinar", icon: ICONS.sun, activeClass: "bg-amber-500 text-white border-amber-500 shadow-sm", idleClass: "bg-amber-50/50 text-amber-900 border-amber-200/80 hover:bg-amber-100/70" },
+        { id: "tarde", label: "Tarde", sub: "Toque p/ combinar", icon: ICONS.sunset, activeClass: "bg-orange-600 text-white border-orange-600 shadow-sm", idleClass: "bg-orange-50/50 text-orange-900 border-orange-200/80 hover:bg-orange-100/70" },
+        { id: "noite", label: "Noite", sub: "Toque p/ combinar", icon: ICONS.moon, activeClass: "bg-indigo-700 text-white border-indigo-700 shadow-sm", idleClass: "bg-indigo-50/50 text-indigo-900 border-indigo-200/80 hover:bg-indigo-100/70" }
       ];
 
       container.innerHTML = options.map((opt) => {
-        const isActive = state.turno === opt.id;
+        const isActive = opt.id === "todos" ? state.turnos.size === 0 : state.turnos.has(opt.id);
         return `
           <button
             type="button"
             data-turno="${opt.id}"
             aria-pressed="${isActive}"
-            class="turno-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl border text-left transition cursor-pointer ${isActive ? opt.activeClass : opt.idleClass}"
+            class="turno-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl border text-left transition cursor-pointer ${isActive ? opt.activeClass : opt.idleClass}"
           >
-            <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-white text-current shadow-2xs"}">
-              ${opt.icon}
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${isActive ? "bg-white/20 text-white" : "bg-white text-current shadow-2xs"}">
+                ${opt.icon}
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs sm:text-sm font-bold leading-tight truncate">${opt.label}</span>
+                <span class="block text-[11px] leading-tight opacity-85 truncate">${opt.sub}</span>
+              </span>
             </span>
-            <span class="min-w-0">
-              <span class="block text-xs sm:text-sm font-bold leading-tight truncate">${opt.label}</span>
-              <span class="block text-[11px] leading-tight opacity-85 truncate">${opt.sub}</span>
-            </span>
+            ${isActive && opt.id !== "todos" ? `<span class="text-xs font-extrabold px-1.5 py-0.5 rounded-md bg-white/25">✓</span>` : ""}
           </button>
         `;
       }).join("");
 
       container.querySelectorAll(".turno-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          state.turno = btn.dataset.turno;
+          const clicked = btn.dataset.turno;
+          if (clicked === "todos") {
+            state.turnos.clear();
+          } else {
+            if (state.turnos.has(clicked)) {
+              state.turnos.delete(clicked);
+            } else {
+              state.turnos.add(clicked);
+            }
+            if (state.turnos.size === 3) {
+              state.turnos.clear();
+            }
+          }
+
+          const valorGA = state.turnos.size === 0 ? "todos" : Array.from(state.turnos).sort().join("+");
           trackEvent("filtrar_blocos", {
             tipo_filtro: "turno",
-            valor_selecionado: state.turno
+            valor_selecionado: valorGA
           });
           renderTurnoFilters();
           updateView();
@@ -1465,6 +1726,17 @@
       container.querySelectorAll(".periodo-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.periodo = btn.dataset.periodo;
+
+          if (state.periodo !== "TODOS" && state.data !== "TODAS") {
+            const dataPertenceAoPeriodo = ENRICHED_BLOCOS.some(
+              (b) => b.dateStr === state.data && b.periodo === state.periodo
+            );
+            if (!dataPertenceAoPeriodo) {
+              state.data = "TODAS";
+              renderDateFilters();
+            }
+          }
+
           trackEvent("filtrar_blocos", {
             tipo_filtro: "periodo",
             valor_selecionado: state.periodo
@@ -1534,6 +1806,17 @@
       container.querySelectorAll(".date-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.data = btn.dataset.date;
+
+          if (state.data !== "TODAS" && state.periodo !== "TODOS") {
+            const compativel = ENRICHED_BLOCOS.some(
+              (b) => b.dateStr === state.data && b.periodo === state.periodo
+            );
+            if (!compativel) {
+              state.periodo = "TODOS";
+              renderPeriodoFilters();
+            }
+          }
+
           trackEvent("filtrar_blocos", {
             tipo_filtro: "data",
             valor_selecionado: state.data
@@ -1571,29 +1854,23 @@
     // =========================================================================
     // FILTRAGEM E ORDENAÇÃO
     // =========================================================================
-    function normalizeText(str) {
-      return String(str || "")
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .trim();
-    }
-
     function getFilteredAndSortedBlocos() {
-      const queryNorm = normalizeText(state.search);
-
       const filtered = ENRICHED_BLOCOS.filter((item) => {
         if (state.onlyFavorites && !state.favorites.has(item.key)) return false;
-        if (state.turno !== "todos" && item.turno !== state.turno) return false;
+
+        if (state.turnos.size > 0) {
+          const bateAlgumTurno = item.turnosCompativeis.some((t) => state.turnos.has(t));
+          if (!bateAlgumTurno) return false;
+        }
+
         if (state.periodo !== "TODOS" && item.periodo !== state.periodo) return false;
         if (state.data !== "TODAS" && item.dateStr !== state.data) return false;
         if (state.subprefeitura !== "TODAS" && item.subprefeitura !== state.subprefeitura) return false;
-        if (queryNorm) {
-          const haystack = normalizeText(
-            `${item.bloco} ${item.trajeto} ${item.subprefeitura} ${item.id2027} ${item.dataCompletaFormatada}`
-          );
-          if (!haystack.includes(queryNorm)) return false;
+
+        if (state.search && state.search.trim()) {
+          if (!matchesUniversalSearch(item, state.search)) return false;
         }
+
         return true;
       });
 
@@ -1882,9 +2159,13 @@
 
       const tags = [];
       if (state.onlyFavorites) tags.push("Apenas favoritos");
-      if (state.turno !== "todos") {
+      if (state.turnos.size > 0) {
         const labels = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
-        tags.push(`Turno: ${labels[state.turno]}`);
+        const nomesTurnos = ["manha", "tarde", "noite"]
+          .filter((t) => state.turnos.has(t))
+          .map((t) => labels[t])
+          .join(" + ");
+        tags.push(`Turno: ${nomesTurnos}`);
       }
       if (state.periodo !== "TODOS") tags.push(state.periodo);
       if (state.data !== "TODAS") {
@@ -1920,7 +2201,7 @@
           emptyDesc.textContent = "Clique no coração em qualquer bloco na visualização em Cards ou Lista para montar seu roteiro pessoal do Carnaval 2027.";
         } else {
           emptyTitle.textContent = "Nenhum bloco encontrado com esses filtros";
-          emptyDesc.textContent = "Experimente limpar um dos filtros de turno, data, período ou subprefeitura.";
+          emptyDesc.textContent = "Experimente limpar um dos filtros de turno, data, período ou termo digitado.";
         }
         return;
       }
@@ -1930,7 +2211,6 @@
         ? renderListView(filtered)
         : renderCardsView(filtered);
 
-      // Liga eventos de favoritar + rastreamento GA4
       container.querySelectorAll(".fav-btn").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1963,7 +2243,6 @@
         });
       });
 
-      // Liga eventos dos botões de Agenda (.ics e Google Calendar) e WhatsApp + GA4
       container.querySelectorAll(".action-btn").forEach((el) => {
         el.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -1996,7 +2275,7 @@
 
     function resetAllFilters() {
       state.search = "";
-      state.turno = "todos";
+      state.turnos.clear();
       state.periodo = "TODOS";
       state.data = "TODAS";
       state.subprefeitura = "TODAS";
@@ -2029,6 +2308,9 @@
       const searchInput = document.getElementById("search-input");
       const clearSearchBtn = document.getElementById("clear-search-btn");
       let searchTrackTimer = null;
+
+      // Atualiza o placeholder automaticamente para comunicar a busca inteligente
+      searchInput.placeholder = "Busque por nome, bairro, zona, rua, data, dia da semana ou turno (ex: pinheiros 31 manhã)...";
 
       searchInput.addEventListener("input", () => {
         state.search = searchInput.value;

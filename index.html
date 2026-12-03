@@ -1166,7 +1166,7 @@
       { no: 780, subprefeitura: "Vila Prudente", id2027: "751", bloco: "AME OU ODEIE", dataRaw: "07/02/2027 Período Carnaval", periodo: "Período Carnaval", trajeto: "Av. Ver. Abel Ferreira, 1250 ao 1718", concentracao: "12:30", inicio: "14:30", termino: "17:30" }
     ];
 
-    // =========================================================================
+      // =========================================================================
     // UTILITÁRIOS DE DATA (2027), DIA DA SEMANA, TURNOS E FAVORITOS
     // =========================================================================
     const STORAGE_KEY = "blocos_sp_2027_favoritos_v1";
@@ -1551,10 +1551,10 @@
 
     const state = {
       search: "",
-      turnos: new Set(),         // Vazio = Todos os Turnos
-      periodos: new Set(),       // Vazio = Todos os Períodos
-      datas: new Set(),          // Vazio = Todas as Datas (múltipla escolha de dias)
-      subprefeituras: new Set(), // Vazio = Todas as Regiões (múltipla escolha de subprefeituras)
+      turnos: new Set(),
+      periodos: new Set(),
+      datas: new Set(),
+      subprefeituras: new Set(),
       onlyFavorites: false,
       viewMode: "cards",
       sortBy: "date",
@@ -1644,7 +1644,7 @@
     ).sort((a, b) => a.localeCompare(b, "pt-BR"));
 
     // =========================================================================
-    // CONSTRUÇÃO DE FILTROS VISUAIS (SELEÇÃO MÚLTIPLA EM TODOS)
+    // CONSTRUÇÃO DE FILTROS VISUAIS (TODOS MULTI-SELECIONÁVEIS E 100% VISÍVEIS)
     // =========================================================================
     function renderTurnoFilters() {
       const container = document.getElementById("turno-filters");
@@ -1707,6 +1707,7 @@
 
     function renderPeriodoFilters() {
       const container = document.getElementById("periodo-filters");
+      container.className = "flex flex-wrap items-center gap-2 w-full";
       const periodos = ["TODOS", "Pré Carnaval", "Período Carnaval", "Pós Carnaval"];
 
       container.innerHTML = periodos.map((p) => {
@@ -1717,7 +1718,7 @@
             type="button"
             data-periodo="${p}"
             aria-pressed="${isActive}"
-            class="periodo-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+            class="periodo-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border transition cursor-pointer ${
               isActive
                 ? "bg-pink-600 text-white border-pink-600 shadow-sm"
                 : "bg-purple-50/60 text-purple-900 border-purple-200/80 hover:bg-purple-100/80"
@@ -1758,14 +1759,6 @@
               }
             });
             if (removeuAlgumaData) renderDateFilters();
-                function renderDateFilters() {
-      const container = document.getElementById("date-filters");
-      // Deixa todas as datas visíveis na tela quebrando linha automaticamente
-      container.className = "flex items-center gap-2 flex-wrap";
-
-      const allBtnActive = state.datas.size === 0;
-      // ... restante da função continua igual ...
-
           }
 
           const valorGA = state.periodos.size === 0 ? "TODOS" : Array.from(state.periodos).join("+");
@@ -1779,9 +1772,18 @@
       });
     }
 
-    // Múltipla seleção de Data & Dia da Semana (toque em quantas datas quiser)
     function renderDateFilters() {
       const container = document.getElementById("date-filters");
+      if (!container) return;
+
+      const parentCol = container.parentElement;
+      if (parentCol) {
+        parentCol.className = "lg:col-span-12 w-full space-y-2";
+      }
+
+      container.removeAttribute("style");
+      container.className = "flex flex-wrap items-center gap-2 w-full overflow-visible";
+
       const allBtnActive = state.datas.size === 0;
 
       let html = `
@@ -1789,14 +1791,14 @@
           type="button"
           data-date="TODAS"
           aria-pressed="${allBtnActive}"
-          class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          class="date-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
             allBtnActive
               ? "bg-teal-700 text-white border-teal-700 shadow-sm"
               : "bg-teal-50/60 text-teal-900 border-teal-200/80 hover:bg-teal-100/80"
           }"
         >
           ${ICONS.calendar}
-          <span>Todas as Datas</span>
+          <span>Todas as Datas (${ALL_UNIQUE_DATES.length})</span>
         </button>
       `;
 
@@ -1808,7 +1810,7 @@
             data-date="${d.dateStr}"
             title="${d.diaSemana}, ${d.dateStr} — clique para somar mais dias"
             aria-pressed="${isActive}"
-            class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            class="date-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               isActive
                 ? "bg-teal-700 text-white border-teal-700 shadow-sm"
                 : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-teal-50/70 hover:border-teal-200"
@@ -1872,7 +1874,6 @@
       });
     }
 
-    // Múltipla seleção de Subprefeituras em pílulas horizontais
     function renderSubprefeituraFilters() {
       document.getElementById("stat-regioes").textContent = String(ALL_UNIQUE_SUBS.length);
 
@@ -1880,24 +1881,19 @@
       if (!pillContainer) {
         const oldSelect = document.getElementById("subprefeitura-select");
         if (oldSelect) {
-          const colWrapper = oldSelect.closest(".lg\\:col-span-4");
-          if (colWrapper) {
-            colWrapper.classList.remove("lg:col-span-4");
-            colWrapper.classList.add("lg:col-span-12");
-          }
-          const dateCol = document.getElementById("date-filters")?.closest(".lg\\:col-span-8");
-          if (dateCol) {
-            dateCol.classList.remove("lg:col-span-8");
-            dateCol.classList.add("lg:col-span-12");
-          }
           const selectWrapper = oldSelect.parentElement;
+          const parentCol = selectWrapper.parentElement;
+          if (parentCol) {
+            parentCol.className = "lg:col-span-12 w-full space-y-2";
+          }
           pillContainer = document.createElement("div");
           pillContainer.id = "subprefeitura-filters";
-          pillContainer.className = "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1";
           selectWrapper.replaceWith(pillContainer);
         }
       }
       if (!pillContainer) return;
+
+      pillContainer.className = "flex flex-wrap items-center gap-2 w-full overflow-visible";
 
       const allActive = state.subprefeituras.size === 0;
       let html = `
@@ -1905,14 +1901,14 @@
           type="button"
           data-sub="TODAS"
           aria-pressed="${allActive}"
-          class="sub-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          class="sub-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
             allActive
               ? "bg-purple-700 text-white border-purple-700 shadow-sm"
               : "bg-purple-50/60 text-purple-900 border-purple-200/80 hover:bg-purple-100/80"
           }"
         >
           ${ICONS.mapPin}
-          <span>Todas as Regiões</span>
+          <span>Todas as Regiões (${ALL_UNIQUE_SUBS.length})</span>
         </button>
       `;
 
@@ -1924,7 +1920,7 @@
             data-sub="${escapeHTML(sub)}"
             aria-pressed="${isActive}"
             title="Filtrar por ${escapeHTML(sub)} — clique para somar regiões"
-            class="sub-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            class="sub-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               isActive
                 ? "bg-purple-700 text-white border-purple-700 shadow-sm"
                 : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50/70 hover:border-purple-200"

@@ -1758,6 +1758,14 @@
               }
             });
             if (removeuAlgumaData) renderDateFilters();
+                function renderDateFilters() {
+      const container = document.getElementById("date-filters");
+      // Deixa todas as datas visíveis na tela quebrando linha automaticamente
+      container.className = "flex items-center gap-2 flex-wrap";
+
+      const allBtnActive = state.datas.size === 0;
+      // ... restante da função continua igual ...
+
           }
 
           const valorGA = state.periodos.size === 0 ? "TODOS" : Array.from(state.periodos).join("+");

@@ -1779,9 +1779,21 @@
       });
     }
 
-    // Múltipla seleção de Data & Dia da Semana (toque em quantas datas quiser)
+      // Múltipla seleção de Data & Dia da Semana — TODAS AS DATAS 100% VISÍVEIS EM GRADE
     function renderDateFilters() {
       const container = document.getElementById("date-filters");
+      if (!container) return;
+
+      // Força a coluna pai a ocupar 100% da largura (12 colunas) e remove qualquer corte lateral
+      const parentCol = container.parentElement;
+      if (parentCol) {
+        parentCol.className = "lg:col-span-12 w-full space-y-2";
+      }
+
+      // Remove overflow-x-auto / no-scrollbar e força quebra de linha visível para todos os dias
+      container.removeAttribute("style");
+      container.className = "flex flex-wrap items-center gap-2 w-full overflow-visible";
+
       const allBtnActive = state.datas.size === 0;
 
       let html = `
@@ -1789,14 +1801,14 @@
           type="button"
           data-date="TODAS"
           aria-pressed="${allBtnActive}"
-          class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          class="date-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
             allBtnActive
               ? "bg-teal-700 text-white border-teal-700 shadow-sm"
               : "bg-teal-50/60 text-teal-900 border-teal-200/80 hover:bg-teal-100/80"
           }"
         >
           ${ICONS.calendar}
-          <span>Todas as Datas</span>
+          <span>Todas as Datas (${ALL_UNIQUE_DATES.length})</span>
         </button>
       `;
 
@@ -1808,7 +1820,7 @@
             data-date="${d.dateStr}"
             title="${d.diaSemana}, ${d.dateStr} — clique para somar mais dias"
             aria-pressed="${isActive}"
-            class="date-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            class="date-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               isActive
                 ? "bg-teal-700 text-white border-teal-700 shadow-sm"
                 : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-teal-50/70 hover:border-teal-200"
@@ -1872,7 +1884,7 @@
       });
     }
 
-    // Múltipla seleção de Subprefeituras em pílulas horizontais
+    // Múltipla seleção de Subprefeituras — TODAS VISÍVEIS COM QUEBRA DE LINHA
     function renderSubprefeituraFilters() {
       document.getElementById("stat-regioes").textContent = String(ALL_UNIQUE_SUBS.length);
 
@@ -1880,24 +1892,19 @@
       if (!pillContainer) {
         const oldSelect = document.getElementById("subprefeitura-select");
         if (oldSelect) {
-          const colWrapper = oldSelect.closest(".lg\\:col-span-4");
-          if (colWrapper) {
-            colWrapper.classList.remove("lg:col-span-4");
-            colWrapper.classList.add("lg:col-span-12");
-          }
-          const dateCol = document.getElementById("date-filters")?.closest(".lg\\:col-span-8");
-          if (dateCol) {
-            dateCol.classList.remove("lg:col-span-8");
-            dateCol.classList.add("lg:col-span-12");
-          }
           const selectWrapper = oldSelect.parentElement;
+          const parentCol = selectWrapper.parentElement;
+          if (parentCol) {
+            parentCol.className = "lg:col-span-12 w-full space-y-2";
+          }
           pillContainer = document.createElement("div");
           pillContainer.id = "subprefeitura-filters";
-          pillContainer.className = "flex items-center gap-2 overflow-x-auto no-scrollbar pb-1";
           selectWrapper.replaceWith(pillContainer);
         }
       }
       if (!pillContainer) return;
+
+      pillContainer.className = "flex flex-wrap items-center gap-2 w-full overflow-visible";
 
       const allActive = state.subprefeituras.size === 0;
       let html = `
@@ -1905,14 +1912,14 @@
           type="button"
           data-sub="TODAS"
           aria-pressed="${allActive}"
-          class="sub-btn shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
+          class="sub-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
             allActive
               ? "bg-purple-700 text-white border-purple-700 shadow-sm"
               : "bg-purple-50/60 text-purple-900 border-purple-200/80 hover:bg-purple-100/80"
           }"
         >
           ${ICONS.mapPin}
-          <span>Todas as Regiões</span>
+          <span>Todas as Regiões (${ALL_UNIQUE_SUBS.length})</span>
         </button>
       `;
 
@@ -1924,7 +1931,7 @@
             data-sub="${escapeHTML(sub)}"
             aria-pressed="${isActive}"
             title="Filtrar por ${escapeHTML(sub)} — clique para somar regiões"
-            class="sub-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+            class="sub-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${
               isActive
                 ? "bg-purple-700 text-white border-purple-700 shadow-sm"
                 : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-purple-50/70 hover:border-purple-200"
@@ -1968,6 +1975,7 @@
         });
       });
     }
+
 
     // =========================================================================
     // FILTRAGEM E ORDENAÇÃO

@@ -2558,11 +2558,45 @@
   status=document.getElementById('newsletter-status'), submit=document.getElementById('newsletter-submit'),
   modal=document.getElementById('newsletter-consent'), check=document.getElementById('consent-check'),
   confirmBtn=document.getElementById('consent-confirm');
- let pending=null, sending=false;
+ let pending=null, sending=false, nonce=null, timer=null, frame=null, tmpForm=null;
  document.getElementById('privacy-controller').textContent=CONFIG.controlador;
  const contact=document.getElementById('privacy-contact');
  contact.textContent=CONFIG.contato; contact.href='mailto:'+CONFIG.contato;
  document.getElementById('privacy-retention').textContent=CONFIG.retencao;
+
+ function finish(ok, msg) {
+  clearTimeout(timer);
+  window.removeEventListener('message', onMessage);
+  if (frame) frame.remove(); if (tmpForm) tmpForm.remove();
+  frame=null; tmpForm=null; nonce=null; pending=null; sending=false;
+  submit.disabled=false; submit.textContent='Quero receber';
+  if (ok) {
+   status.textContent='Cadastro realizado! Seu e-mail está inscrito para receber nossas novidades.';
+   if (typeof trackEvent==='function') trackEvent('cadastro_newsletter');
+   form.reset();
+  } else {
+   status.textContent = msg || 'Não foi possível confirmar seu cadastro. Tente novamente em instantes.';
+  }
+ }
+ function onMessage(ev) {
+  if (!/\.googleusercontent\.com$/.test(new URL(ev.origin).hostname)) return;
+  let d; try { d = typeof ev.data==='string' ? JSON.parse(ev.data) : ev.data; } catch(_) { return; }
+  if (!d || d.tipo!=='newsletter' || d.nonce!==nonce) return;
+  finish(d.ok===true, d.ok===true ? '' : d.mensagem);
+ }
+ function enviar(params) {
+  nonce = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random());
+  params.set('nonce', nonce);
+  frame=document.createElement('iframe');
+  frame.name='newsletter-frame-'+Date.now(); frame.style.display='none'; frame.setAttribute('aria-hidden','true'); frame.title='Envio do cadastro';
+  tmpForm=document.createElement('form');
+  tmpForm.method='POST'; tmpForm.action=CONFIG.endpoint; tmpForm.target=frame.name; tmpForm.style.display='none';
+  params.forEach((v,k)=>{const i=document.createElement('input'); i.type='hidden'; i.name=k; i.value=v; tmpForm.appendChild(i);});
+  document.body.appendChild(frame); document.body.appendChild(tmpForm);
+  window.addEventListener('message', onMessage);
+  timer=setTimeout(()=>finish(false), 25000);
+  tmpForm.submit();
+ }
  form.addEventListener('submit', e => {
   e.preventDefault();
   if (sending) return;
@@ -2576,25 +2610,12 @@
  check.addEventListener('change',()=>{confirmBtn.disabled=!check.checked;});
  document.getElementById('consent-cancel').addEventListener('click',()=>modal.close());
  document.getElementById('consent-privacy-link').addEventListener('click',()=>modal.close());
- confirmBtn.addEventListener('click', async () => {
+ confirmBtn.addEventListener('click', () => {
   if (!check.checked||sending||!pending) return;
   pending.set('consentimento','sim');
   sending=true; modal.close();
   submit.disabled=true; submit.textContent='Enviando…'; status.textContent='Enviando seu cadastro…';
-  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),25000);
-  try {
-   const r=await fetch(CONFIG.endpoint,{method:'POST',body:pending,signal:ctrl.signal,credentials:'omit',redirect:'follow'});
-   if(!r.ok) throw new Error('HTTP '+r.status);
-   const res=await r.json();
-   if(res.ok!==true) throw new Error(res.mensagem||'Cadastro não confirmado');
-   status.textContent='Cadastro realizado! Seu e-mail está inscrito para receber nossas novidades.';
-   if (typeof trackEvent==='function') trackEvent('cadastro_newsletter');
-   form.reset();
-  } catch(err) {
-   status.textContent='Não foi possível confirmar seu cadastro. Tente novamente em instantes.';
-  } finally {
-   clearTimeout(t); sending=false; submit.disabled=false; submit.textContent='Quero receber'; pending=null;
-  }
+  enviar(pending);
  });
 })();
 </script>

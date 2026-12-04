@@ -161,7 +161,24 @@
         </div>
       </div>
     </div>
-  </header>
+  
+<section aria-label="Receba novidades" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+ <div class="rounded-2xl border border-white/20 bg-white/10 p-5">
+  <h2 class="text-lg font-bold">Receba as novidades dos blocos de SP</h2>
+  <p class="text-sm text-purple-100 mt-1">Cadastre seu e-mail para acompanhar as atualizações do Carnaval de Rua 2027.</p>
+  <form id="newsletter-form" class="mt-4 max-w-xl" novalidate>
+   <label for="newsletter-email" class="sr-only">Seu e-mail</label>
+   <div class="flex flex-col sm:flex-row gap-2">
+    <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="Seu e-mail" class="min-w-0 flex-1 rounded-xl px-4 py-3 text-slate-900 focus:ring-2 focus:ring-pink-400" />
+    <button id="newsletter-submit" type="submit" class="rounded-xl bg-pink-600 hover:bg-pink-700 px-5 py-3 font-semibold disabled:opacity-60">Quero receber</button>
+   </div>
+   <div style="position:absolute;left:-10000px" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+   <p class="text-xs text-purple-100 mt-2">Antes do envio, pediremos sua autorização. <a href="#privacidade" class="underline">Saiba como seus dados serão utilizados.</a></p>
+   <p id="newsletter-status" role="status" aria-live="polite" class="text-sm mt-3"></p>
+  </form>
+ </div>
+</section>
+</header>
 
   <!-- ÁREA PRINCIPAL DE FILTROS VISUAIS E RESULTADOS -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 -mt-4 pb-16 space-y-6">
@@ -2512,5 +2529,75 @@
       updateView();
     });
   </script>
+
+<section id="privacidade" aria-labelledby="privacidade-titulo" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 text-xs leading-relaxed text-slate-600">
+ <h2 id="privacidade-titulo" class="font-semibold mb-2">Privacidade e proteção de dados</h2>
+ <p>O cadastro é opcional e não é necessário para consultar os blocos. Com sua autorização, utilizaremos seu e-mail para enviar novidades do Carnaval de Rua de São Paulo 2027. Registraremos também a data, a origem do cadastro e o texto da autorização, para documentar sua escolha.</p>
+ <p class="mt-2">Os cadastros são armazenados em uma planilha do Google, com uso dos serviços Google Sheets e Apps Script, o que envolve o processamento dos dados pelo Google. O acesso à planilha é restrito às pessoas autorizadas a administrar os cadastros.</p>
+ <p class="mt-2">Responsável pelo tratamento: <span id="privacy-controller"></span>. Contato para solicitar acesso, correção, informações sobre o tratamento, revogação do consentimento ou eliminação dos dados, observadas as hipóteses legais: <a id="privacy-contact" class="underline"></a>.</p>
+ <p class="mt-2">Conservação: <span id="privacy-retention"></span>. A revogação do consentimento é gratuita e pode ser solicitada pelo contato indicado acima. Seus direitos estão previstos na Lei nº 13.709/2018 (LGPD).</p>
+ <p class="mt-2">Este aviso trata do cadastro de novidades. O uso de ferramentas de medição e de outros serviços do site deve ser descrito separadamente.</p>
+</section>
+<dialog id="newsletter-consent" aria-labelledby="consent-title" class="rounded-2xl p-6 max-w-lg w-[calc(100%-2rem)] text-slate-900 shadow-xl backdrop:bg-black/60">
+ <h2 id="consent-title" class="text-lg font-bold">Autorize o recebimento de novidades</h2>
+ <p class="mt-3 text-sm">Enviaremos as novidades para <span id="consent-email" class="font-semibold"></span>.</p>
+ <p class="mt-2 text-sm">Registraremos seu e-mail, a data, a origem e sua autorização em uma planilha do Google. Você pode revogar a autorização pelo contato informado no aviso de privacidade.</p>
+ <label class="flex gap-3 items-start mt-4 text-sm"><input id="consent-check" type="checkbox" class="mt-1" />
+ <span>Quero receber novidades sobre o Carnaval de Rua de SP por e-mail. Li o <a href="#privacidade" id="consent-privacy-link" class="underline text-purple-700">aviso de privacidade</a> e autorizo o uso do meu e-mail para essa finalidade.</span></label>
+ <div class="flex gap-3 justify-end mt-5"><button id="consent-cancel" type="button" class="px-4 py-2 rounded-xl border">Cancelar</button><button id="consent-confirm" type="button" disabled class="px-4 py-2 rounded-xl bg-purple-700 text-white disabled:opacity-50">Aceitar e cadastrar</button></div>
+</dialog>
+<script>
+(() => {
+ const CONFIG = {
+ "endpoint": "https://script.google.com/macros/s/AKfycbxh9O9OKQK-ngpK4QFuGXKqAtt9-LUz4DlgYkjTeOX8S-mezIU0Fgo7C37IaOgOAxSN/exec",
+ "controlador": "Verissimo.Work (CNPJ 43.642.104/0001-02)",
+ "contato": "dpo@verissimo.work",
+ "retencao": "até 2 anos após o cadastro, ou até a revogação do consentimento, o que ocorrer primeiro"
+};
+ const form=document.getElementById('newsletter-form'), email=document.getElementById('newsletter-email'),
+  status=document.getElementById('newsletter-status'), submit=document.getElementById('newsletter-submit'),
+  modal=document.getElementById('newsletter-consent'), check=document.getElementById('consent-check'),
+  confirmBtn=document.getElementById('consent-confirm');
+ let pending=null, sending=false;
+ document.getElementById('privacy-controller').textContent=CONFIG.controlador;
+ const contact=document.getElementById('privacy-contact');
+ contact.textContent=CONFIG.contato; contact.href='mailto:'+CONFIG.contato;
+ document.getElementById('privacy-retention').textContent=CONFIG.retencao;
+ form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (sending) return;
+  if (!form.reportValidity()) return;
+  pending=new URLSearchParams(new FormData(form));
+  pending.set('email', email.value.trim());
+  check.checked=false; confirmBtn.disabled=true;
+  document.getElementById('consent-email').textContent=email.value.trim();
+  modal.showModal();
+ });
+ check.addEventListener('change',()=>{confirmBtn.disabled=!check.checked;});
+ document.getElementById('consent-cancel').addEventListener('click',()=>modal.close());
+ document.getElementById('consent-privacy-link').addEventListener('click',()=>modal.close());
+ confirmBtn.addEventListener('click', async () => {
+  if (!check.checked||sending||!pending) return;
+  pending.set('consentimento','sim');
+  sending=true; modal.close();
+  submit.disabled=true; submit.textContent='Enviando…'; status.textContent='Enviando seu cadastro…';
+  const ctrl=new AbortController(), t=setTimeout(()=>ctrl.abort(),25000);
+  try {
+   const r=await fetch(CONFIG.endpoint,{method:'POST',body:pending,signal:ctrl.signal,credentials:'omit',redirect:'follow'});
+   if(!r.ok) throw new Error('HTTP '+r.status);
+   const res=await r.json();
+   if(res.ok!==true) throw new Error(res.mensagem||'Cadastro não confirmado');
+   status.textContent='Cadastro realizado! Seu e-mail está inscrito para receber nossas novidades.';
+   if (typeof trackEvent==='function') trackEvent('cadastro_newsletter');
+   form.reset();
+  } catch(err) {
+   status.textContent='Não foi possível confirmar seu cadastro. Tente novamente em instantes.';
+  } finally {
+   clearTimeout(t); sending=false; submit.disabled=false; submit.textContent='Quero receber'; pending=null;
+  }
+ });
+})();
+</script>
+
 </body>
 </html>
